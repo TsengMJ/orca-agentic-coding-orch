@@ -63,5 +63,9 @@ def branch_for_issue(issue: dict) -> str:
 
 
 def wipe_issue_labels(client: object, number: int) -> dict:
+    """After a PR exists, the Issue keeps only ongoing."""
     client.set_issue_labels(number, [ONGOING])  # type: ignore[attr-defined]
-    return read_issue(client, number)
+    issue = read_issue(client, number)
+    if issue["labels"] != [ONGOING]:
+        raise RuntimeError(f"issue {number} labels were not reduced to ongoing")
+    return issue
