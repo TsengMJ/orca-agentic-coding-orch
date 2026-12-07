@@ -34,6 +34,21 @@ class ReviewFixTest(unittest.TestCase):
         self.assertEqual(recovered, [])
         self.assertEqual(gh.get_issue(8)["labels"], ["bug"])
 
+    def test_scheduler_publish_then_spec_keeps_bug_grade(self) -> None:
+        from coding_workflow.jobs import JobRegistry
+        from coding_workflow.server.dispatcher import Dispatcher
+        from coding_workflow.server.scheduler import issue_tick
+        from coding_workflow.server.settings import server_settings
+
+        gh = FakeGitHub()
+        gh.add_issue(4, title="Login timeout", body="button does nothing", labels=["Ready", "bug"])
+        dispatcher = Dispatcher(JobRegistry(1), spawn=lambda *a, **k: type("P", (), {"pid": 1, "poll": lambda self: 0})())
+        issue_tick(dispatcher, server_settings(), gh, ensure_ok=True)
+        result = run_spec(issue_id=4, run_id="x", github=gh, commit_fn=lambda *_a, **_k: "sha")
+        self.assertEqual(result["grade"]["level"], "BugFix")
+        self.assertIn("Complexity_BugFix", gh.get_pull(result["pr"])["labels"])
+        self.assertTrue(str(gh.get_pull(result["pr"])["branch"]).startswith("fix/"))
+
     def test_bug_label_survives_publish_wipe_for_classify(self) -> None:
         gh = FakeGitHub()
         gh.add_issue(4, title="Login timeout", body="button broken", labels=["ongoing", "bug"])

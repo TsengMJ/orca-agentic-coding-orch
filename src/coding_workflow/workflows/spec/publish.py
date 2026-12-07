@@ -10,7 +10,7 @@ from coding_workflow.github.pulls import (
     set_workflow_status,
 )
 from coding_workflow.paths import issue_run_id, pr_run_id, relocate_run
-from coding_workflow.state import write_github_json, write_state
+from coding_workflow.state import load_github_json, write_github_json, write_state
 from coding_workflow.paths import run_dir
 
 
@@ -21,13 +21,17 @@ def recover_publish(client: object, issue_id: int, *, repo: str, root=None) -> d
 
 def publish_for_issue(client: object, issue_id: int, *, repo: str, root=None) -> dict:
     issue = read_issue(client, issue_id)
-    branch = branch_for_issue(issue)
+    pr = find_pr_for_issue(client, issue_id)
+    existing_cache = {}
+    if pr is not None:
+        existing_cache = load_github_json(run_dir(pr_run_id(repo, int(pr["number"])), root))
+    branch = str(existing_cache.get("branch") or (pr or {}).get("branch") or branch_for_issue(issue))
     ensure_branch = getattr(client, "ensure_branch", None)
     if callable(ensure_branch):
         ensure_branch(branch)
-    pr = find_pr_for_issue(client, issue_id)
     if pr is None:
         pr = publish_draft_pr(client, issue=issue, branch=branch)
+        existing_cache = load_github_json(run_dir(pr_run_id(repo, int(pr["number"])), root))
     pr["issue_id"] = issue_id
     pr["branch"] = pr.get("branch") or branch
     set_workflow_status(client, int(pr["number"]), "Spec_Running")
@@ -42,7 +46,13 @@ def publish_for_issue(client: object, issue_id: int, *, repo: str, root=None) ->
     new_docs = docs_dir(new_id, root)
     new_run = run_dir(new_id, root)
     if old_docs.exists() or old_run.exists():
-        relocate_run(old_id, new_id, root=root)
+        try:
+            relocate_run(old_id, new_id, root=root)
+        except FileExistsError:
+            dest_cache = load_github_json(new_run)
+            dest_issue = dest_cache.get("issue")
+            if dest_issue not in {None, issue_id}:
+                raise
     elif new_run.exists() or new_docs.exists():
         pass
     else:
@@ -50,6 +60,10 @@ def publish_for_issue(client: object, issue_id: int, *, repo: str, root=None) ->
         new_docs.mkdir(parents=True, exist_ok=True)
     cache_dir = run_dir(new_id, root)
     cache_dir.mkdir(parents=True, exist_ok=True)
+    kept_labels = list(existing_cache.get("issue_labels") or issue.get("labels") or [])
+    current_labels = list(issue.get("labels") or [])
+    if current_labels and current_labels != ["ongoing"] and not existing_cache.get("issue_labels"):
+        kept_labels = current_labels
     write_github_json(
         cache_dir,
         repo=repo,
@@ -57,9 +71,9 @@ def publish_for_issue(client: object, issue_id: int, *, repo: str, root=None) ->
         pr=int(pr["number"]),
         branch=branch,
         run_id=new_id,
-        issue_labels=list(issue.get("labels") or []),
-        issue_title=str(issue.get("title") or ""),
-        issue_body=str(issue.get("body") or ""),
+        issue_labels=kept_labels,
+        issue_title=str(existing_cache.get("issue_title") or issue.get("title") or ""),
+        issue_body=str(existing_cache.get("issue_body") if existing_cache.get("issue_body") is not None else issue.get("body") or ""),
     )
     write_state(
         cache_dir,

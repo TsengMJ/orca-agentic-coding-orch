@@ -297,7 +297,20 @@ def issue_tick(
     run_ids = [persist_claim(settings.github_repo, item) for item in claimed]
     started = 0
     for issue, run_id in zip(claimed, run_ids, strict=True):
-        published = publish_for_issue(client, int(issue["id"]), repo=settings.github_repo)
+        try:
+            published = publish_for_issue(client, int(issue["id"]), repo=settings.github_repo)
+        except FileExistsError as exc:
+            from coding_workflow.github.pulls import block_pull, find_pr_for_issue
+
+            pr = find_pr_for_issue(client, int(issue["id"]))
+            if pr is not None:
+                block_pull(
+                    client,
+                    int(pr["number"]),
+                    reason=str(exc),
+                    next_step="人工確認 run 目錄衝突後再決定是否放行",
+                )
+            continue
         run_id = published["run_id"]
         if not dispatcher.registry.can_start():
             break
