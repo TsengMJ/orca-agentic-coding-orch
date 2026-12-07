@@ -50,11 +50,14 @@ def publish_for_issue(client: object, issue_id: int, *, repo: str, root=None) ->
             relocate_run(old_id, new_id, root=root)
         except FileExistsError:
             dest_cache = load_github_json(new_run)
-            dest_issue = dest_cache.get("issue")
-            if dest_issue not in {None, issue_id}:
+            if dest_cache.get("issue") != issue_id:
                 raise
     elif new_run.exists() or new_docs.exists():
-        pass
+        dest_cache = load_github_json(new_run)
+        if dest_cache.get("issue") not in {None, issue_id}:
+            raise FileExistsError(f"relocate target already exists: {new_run}")
+        if not dest_cache:
+            raise FileExistsError(f"relocate target already exists: {new_run}")
     else:
         new_run.mkdir(parents=True, exist_ok=True)
         new_docs.mkdir(parents=True, exist_ok=True)

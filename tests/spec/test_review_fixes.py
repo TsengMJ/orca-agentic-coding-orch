@@ -17,6 +17,21 @@ class ReviewFixTest(unittest.TestCase):
     def setUp(self) -> None:
         os.environ["CODING_WORKFLOW_SKIP_AGENTS"] = "1"
 
+    def test_recovery_dest_conflict_blocks_instead_of_crashing(self) -> None:
+        from coding_workflow.paths import docs_dir, run_dir
+        from coding_workflow.state import write_github_json
+
+        gh = FakeGitHub()
+        gh.add_issue(5, title="export", body="csv", labels=["ongoing"])
+        dest = run_dir("TsengMJ-agentic_wallet-pr-1")
+        dest.mkdir(parents=True, exist_ok=True)
+        docs_dir("TsengMJ-agentic_wallet-pr-1").mkdir(parents=True, exist_ok=True)
+        write_github_json(dest, repo="TsengMJ/agentic_wallet", issue=99, pr=1, branch="fix/other", run_id="TsengMJ-agentic_wallet-pr-1")
+        persist_claim("TsengMJ/agentic_wallet", gh.get_issue(5))
+        recover_ongoing(gh, repo="TsengMJ/agentic_wallet")
+        self.assertEqual(len(gh.pulls), 1)
+        self.assertIn("Spec_Blocked", next(iter(gh.pulls.values()))["labels"])
+
     def test_closed_matching_pr_is_blocked_and_not_reopened(self) -> None:
         gh = FakeGitHub()
         gh.add_issue(5, title="export", labels=["ongoing"])

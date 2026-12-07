@@ -198,7 +198,16 @@ def recover_ongoing(
             results.append({"issue_id": issue_id, "action": "blocked", "reason": "issue-label-conflict"})
             continue
         if pr is None:
-            published = recover_publish(client, issue_id, repo=repo)
+            try:
+                published = recover_publish(client, issue_id, repo=repo)
+            except FileExistsError as exc:
+                from coding_workflow.github.pulls import find_pr_for_issue
+
+                opened = find_pr_for_issue(client, issue_id)
+                if opened is not None:
+                    _block_pr(client, int(opened["number"]), str(exc))
+                results.append({"issue_id": issue_id, "action": "blocked", "reason": "dest-exists"})
+                continue
             pr = published["pr"]
             results.append(
                 {
