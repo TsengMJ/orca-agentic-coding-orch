@@ -118,7 +118,7 @@
 - [X] T054 [US1] 在 `src/coding_workflow/server/scheduler.py` 呼叫領取，寫入 `data-model.md` 的 `WorkflowRun.checkpoint=claimed` 與 `WorkflowRun.issue_id`。完工後提交並 push
 - [X] T055 [US1] 在 `src/coding_workflow/server/dispatcher.py` 以 `coding_workflow.workflows.spec` 分發已領取 Issue；`data-model.md` 的 `WorkflowRun.run_id` 此時可用 issue-id。完工後提交並 push
 - [X] T056 [US1] 在 `src/coding_workflow/workflows/spec/publish.py` 立刻開或沿用 PR，寫入 `data-model.md` 的 `PullRequest.number`、`PullRequest.issue_id`、`PullRequest.branch`。完工後提交並 push
-- [ ] T057 [US1] 在 `src/coding_workflow/workflows/spec/publish.py` 於 PR 成功後改掛 `data-model.md` 的 `WorkflowRun.run_id` 為 pr-id，並更新 `WorkflowRun.pr_number` 與 `WorkflowRun.checkpoint=published`。完工後提交並 push
+- [X] T057 [US1] 在 `src/coding_workflow/workflows/spec/publish.py` 於 PR 成功後改掛 `data-model.md` 的 `WorkflowRun.run_id` 為 pr-id，並更新 `WorkflowRun.pr_number` 與 `WorkflowRun.checkpoint=published`。完工後提交並 push
 - [ ] T058 [US1] 在 `src/coding_workflow/workflows/spec/classify.py` 實作 `data-model.md` 的五級 `InterventionGrade.level` 與對應 `InterventionGrade.label`、`InterventionGrade.reason`。完工後提交並 push
 - [ ] T059 [US1] 在 `src/coding_workflow/workflows/spec/classify.py` 實作 `data-model.md` 的 `InterventionGrade.open_questions` 與上修規則；寫入 `PullRequest.complexity_label` 並設 `WorkflowRun.checkpoint=classified`。完工後提交並 push
 - [ ] T060 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 實作生成前重讀 `data-model.md` 的 `Issue.comments` 與 `PullRequest.comments`。完工後提交並 push
