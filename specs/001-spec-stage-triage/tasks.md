@@ -80,7 +80,7 @@
 - [X] T034 在 `src/coding_workflow/github/pulls.py` 實作把開 PR 前的系統留言摘要補到 PR 的 `data-model.md` `PullRequest.comments`。完工後提交並 push
 - [X] T035 在 `src/coding_workflow/state.py` 寫入與讀取 `data-model.md` 的 `WorkflowRun.github.json` 快取欄位。衝突時以平台為準。完工後提交並 push
 - [X] T036 在 `src/coding_workflow/paths.py` 實作 `data-model.md` 的 `WorkflowRun.run_id` 改掛 `aac/docs/` 與 `aac/.run/`；目標已存在不得覆寫。完工後提交並 push
-- [ ] T037 在 `src/coding_workflow/jobs.py` 增加 run_id 重綁，讓改掛後工作登錄不再指向舊 id。完工後提交並 push
+- [X] T037 在 `src/coding_workflow/jobs.py` 增加 run_id 重綁，讓改掛後工作登錄不再指向舊 id。完工後提交並 push
 - [ ] T038 在 `src/coding_workflow/server/health.py` 露出 `LabelCatalog.ensure_ok` 與 `LabelCatalog.last_error`。完工後提交並 push
 - [ ] T039 在 `src/coding_workflow/server/supervisor.py` 啟動時先 ensure-labels；`ensure_ok` 為假則不領 Ready、不做會改標籤的恢復寫入。完工後提交並 push
 - [ ] T040 更新 `src/coding_workflow/workflows/registry.py` 與 `src/coding_workflow/server/dispatcher.py`：`spec` 套件可匯入後才允許分發；仍不得回退舊 `scripts/` 入口。完工後提交並 push
