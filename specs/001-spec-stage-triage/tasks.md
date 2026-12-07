@@ -114,7 +114,7 @@
 
 ### Implementation for User Story 1
 
-- [ ] T053 [US1] 在 `src/coding_workflow/server/scheduler.py` 實作 Issue 巡檢：只從 open + `Ready` 且沒有 `ongoing` 的工作項開工。完工後提交並 push
+- [X] T053 [US1] 在 `src/coding_workflow/server/scheduler.py` 實作 Issue 巡檢：只從 open + `Ready` 且沒有 `ongoing` 的工作項開工。完工後提交並 push
 - [ ] T054 [US1] 在 `src/coding_workflow/server/scheduler.py` 呼叫領取，寫入 `data-model.md` 的 `WorkflowRun.checkpoint=claimed` 與 `WorkflowRun.issue_id`。完工後提交並 push
 - [ ] T055 [US1] 在 `src/coding_workflow/server/dispatcher.py` 以 `coding_workflow.workflows.spec` 分發已領取 Issue；`data-model.md` 的 `WorkflowRun.run_id` 此時可用 issue-id。完工後提交並 push
 - [ ] T056 [US1] 在 `src/coding_workflow/workflows/spec/publish.py` 立刻開或沿用 PR，寫入 `data-model.md` 的 `PullRequest.number`、`PullRequest.issue_id`、`PullRequest.branch`。完工後提交並 push

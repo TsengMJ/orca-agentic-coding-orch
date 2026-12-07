@@ -12,8 +12,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from coding_workflow.github.issues import claim_issue, is_ready, list_open_issues, read_issue
+from coding_workflow.paths import issue_run_id
 from coding_workflow.server.dispatcher import Dispatcher
 from coding_workflow.server.settings import ServerSettings
+from coding_workflow.state import ensure_run_dirs, write_github_json, write_state
 
 
 @dataclass
@@ -54,6 +56,21 @@ def poll_ready_issues(client: object, *, max_jobs: int = 1) -> list[dict]:
     return claimed
 
 
+def persist_claim(repo: str, issue: dict) -> str:
+    run_id = issue_run_id(repo, int(issue["id"]))
+    dirs = ensure_run_dirs(run_id)
+    write_state(dirs["run"], checkpoint="claimed", issue_id=int(issue["id"]), run_id=run_id)
+    write_github_json(
+        dirs["run"],
+        repo=repo,
+        issue=int(issue["id"]),
+        pr=None,
+        branch="",
+        run_id=run_id,
+    )
+    return run_id
+
+
 def issue_tick(
     dispatcher: Dispatcher,
     settings: ServerSettings,
@@ -75,10 +92,12 @@ def issue_tick(
     if not ensure_ok:
         return {**base, "reason": "label-ensure-failed"}
     claimed = poll_ready_issues(client, max_jobs=settings.max_jobs)
+    run_ids = [persist_claim(settings.github_repo, item) for item in claimed]
     return {
         **base,
         "started": len(claimed),
         "claimed": [int(item["id"]) for item in claimed],
+        "run_ids": run_ids,
         "reason": "claimed-ready-issues" if claimed else "no-ready-issues",
     }
 
