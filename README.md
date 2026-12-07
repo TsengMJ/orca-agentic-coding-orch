@@ -51,20 +51,17 @@ uv run --project fixtures/dogfood --group dev pytest -q
 
 ## GitHub (1 issue = 1 draft PR)
 
-See [`docs/github-collab.md`](docs/github-collab.md). Label an issue `Ready` to enqueue it. Waiting PR labels are `Spec` → `Plan` → `Acceptance` → `Implement` → `Gate`; `/approve` becomes `*_Approved`. `Gate_Approved` merges into `dev`.
+See [`docs/github-collab.md`](docs/github-collab.md). Label an issue `Ready` to enqueue Spec. The new control plane claims it as `ongoing`, opens or reuses a draft PR immediately, and keeps workflow status plus `Complexity_*` on the PR. Low-intervention Spec can auto-advance to `Plan_Running`. Other successful Specs wait at `Spec_Done` for `Spec_Approved`. `plan` is not migrated yet, so the new dispatcher fails closed after the Spec gate.
 
 ```bash
-# start once: issue cron + PR cron + healer cron + GET /health
-uv run --with pyyaml scripts/workflow_server.py
-# healer alone: uv run --with pyyaml scripts/healer.py --once
-
-uv run --with pyyaml scripts/gh_collab.py publish --issue N --run-id <run-id>
-uv run --with pyyaml scripts/gh_collab.py check --issue N
-uv run --with pyyaml scripts/gh_collab.py apply --issue N --run-id <run-id>
-uv run --with pyyaml scripts/gh_collab.py watch
+# live control plane: issue cron + PR cron + GET /health
+uv run python -m coding_workflow.server
+# health: http://127.0.0.1:8766/health
 ```
 
-`/approve` on the PR advances the stage. `/abort` stops and closes the PR.
+Old `scripts/workflow_server.py` is not the execution path.
+
+Set `Spec_Approved` / `Acceptance_Approved` / `Implement_Approved` / `Gate_Approved` on the PR to advance. Set `Abort` to stop and close the PR.
 
 ## S1 — Spec loop
 
