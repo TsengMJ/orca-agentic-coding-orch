@@ -77,3 +77,19 @@ def replace_exclusive_status(
         except Exception as exc:  # noqa: BLE001
             last_error = exc
     raise RuntimeError(f"exclusive status write failed for PR {number}: {last_error}")
+
+
+def swap_complexity(
+    client: object,
+    number: int,
+    label: str,
+    catalog: LabelCatalog | None = None,
+) -> list[str]:
+    current = catalog or load_catalog()
+    if label not in current.durable_metadata or not label.startswith("Complexity_"):
+        raise ValueError(f"unknown complexity label: {label}")
+    labels = _pull_labels(client, number)
+    kept = [name for name in labels if not name.startswith("Complexity_")]
+    next_labels = [*kept, label]
+    client.set_pull_labels(number, next_labels)  # type: ignore[attr-defined]
+    return _pull_labels(client, number)
