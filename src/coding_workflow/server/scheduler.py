@@ -111,6 +111,13 @@ def _complexity_labels(pr: dict) -> list[str]:
     return [name for name in pr.get("labels") or [] if str(name).startswith("Complexity_")]
 
 
+def keep_existing_complexity(pr: dict) -> str | None:
+    labels = _complexity_labels(pr)
+    if len(labels) > 1:
+        return None
+    return labels[0] if labels else ""
+
+
 def decide_recovery(*, status: str | None, live_pid: bool) -> str:
     """Platform labels win over local checkpoints."""
     if status in TERMINAL_STATUSES:
@@ -187,17 +194,23 @@ def recover_ongoing(
             _block_pr(client, int(pr["number"]), "工作流狀態不唯一")
             results.append({"issue_id": issue_id, "action": "blocked", "reason": "status-conflict"})
             continue
-        complexity = _complexity_labels(pr)
-        if len(complexity) > 1:
+        complexity = keep_existing_complexity(pr)
+        if complexity is None:
             _block_pr(client, int(pr["number"]), "複雜度標籤不唯一")
             results.append({"issue_id": issue_id, "action": "blocked", "reason": "complexity-conflict"})
             continue
-        if status in TERMINAL_STATUSES:
+        key = f"spec:{run_id}"
+        live = bool(registry is not None and registry.living_pid(key))
+        decision = decide_recovery(status=status, live_pid=live)
+        if decision == "wait":
             results.append({"issue_id": issue_id, "action": "wait", "status": status, "pr": int(pr["number"])})
             continue
-        key = f"spec:{run_id}"
-        if registry is not None and registry.living_pid(key):
+        if decision == "attach":
             results.append({"issue_id": issue_id, "action": "attach", "pr": int(pr["number"]), "run_id": run_id})
+            continue
+        if decision == "blocked":
+            _block_pr(client, int(pr["number"]), "無法安全判斷下一步")
+            results.append({"issue_id": issue_id, "action": "blocked", "reason": "unsafe-next-step"})
             continue
         item = {
             "issue_id": issue_id,
