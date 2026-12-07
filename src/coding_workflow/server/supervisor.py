@@ -17,7 +17,7 @@ from coding_workflow.paths import CONFIG_PATH
 from coding_workflow.server.dispatcher import Dispatcher
 from coding_workflow.server.health import health_payload, start_health_server
 from coding_workflow.server.lock import acquire_lock
-from coding_workflow.server.scheduler import Heartbeats, cron_loop, idle_tick, run_once
+from coding_workflow.server.scheduler import Heartbeats, cron_loop, idle_tick, issue_tick, run_once
 from coding_workflow.server.settings import server_settings
 
 
@@ -63,7 +63,13 @@ def run_server(
 
     try:
         if once:
-            ticks = run_once(dispatcher, settings, heartbeats)
+            ticks = run_once(
+                dispatcher,
+                settings,
+                heartbeats,
+                github=client,
+                ensure_ok=catalog.ensure_ok,
+            )
             if not catalog.ensure_ok:
                 ticks["ensure"] = {
                     "ensure_ok": False,
@@ -106,7 +112,7 @@ def run_server(
             cron_loop(
                 "issue",
                 settings.issue_poll_sec,
-                lambda: idle_tick("issue", dispatcher),
+                lambda: issue_tick(dispatcher, settings, client, ensure_ok=ensure_state["ensure_ok"]),
                 stop,
                 heartbeats,
             )

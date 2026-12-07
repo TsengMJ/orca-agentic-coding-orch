@@ -63,3 +63,7 @@ class Dispatcher:
         pid = getattr(proc, "pid", None)
         self.registry.add(f"{name}:{run_id}", proc)  # type: ignore[arg-type]
         return proc if pid is None else proc
+
+    def dispatch_spec(self, *, issue_id: int, run_id: str, log: Path) -> object:
+        """Dispatch a claimed Issue to the spec workflow. run_id may still be issue-id."""
+        return self.dispatch("spec", run_id, ["--issue", str(issue_id)], log=log)

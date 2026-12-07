@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from coding_workflow.github.issues import claim_issue, is_ready, list_open_issues, read_issue
-from coding_workflow.paths import issue_run_id
+from coding_workflow.paths import issue_run_id, run_dir
 from coding_workflow.server.dispatcher import Dispatcher
 from coding_workflow.server.settings import ServerSettings
 from coding_workflow.state import ensure_run_dirs, write_github_json, write_state
@@ -93,12 +93,19 @@ def issue_tick(
         return {**base, "reason": "label-ensure-failed"}
     claimed = poll_ready_issues(client, max_jobs=settings.max_jobs)
     run_ids = [persist_claim(settings.github_repo, item) for item in claimed]
+    started = 0
+    for issue, run_id in zip(claimed, run_ids, strict=True):
+        if not dispatcher.registry.can_start():
+            break
+        log = run_dir(run_id) / "spec.log"
+        dispatcher.dispatch_spec(issue_id=int(issue["id"]), run_id=run_id, log=log)
+        started += 1
     return {
         **base,
-        "started": len(claimed),
+        "started": started,
         "claimed": [int(item["id"]) for item in claimed],
         "run_ids": run_ids,
-        "reason": "claimed-ready-issues" if claimed else "no-ready-issues",
+        "reason": "dispatched-spec" if started else ("claimed-ready-issues" if claimed else "no-ready-issues"),
     }
 
 
