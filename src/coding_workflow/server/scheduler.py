@@ -13,7 +13,16 @@ from dataclasses import dataclass, field
 
 from coding_workflow.github.issues import claim_issue, is_claimed, is_ready, list_open_issues, read_issue
 from coding_workflow.github.labels import load_catalog
-from coding_workflow.github.pulls import matching_prs, set_workflow_status, workflow_status
+from coding_workflow.github.pulls import (
+    add_comment,
+    block_pull,
+    matching_prs,
+    read_comments,
+    set_workflow_status,
+    workflow_status,
+)
+from coding_workflow.review.comments import format_ack_comment, used_review_rounds, write_gate_record
+from coding_workflow.workflows.registry import is_migrated
 from coding_workflow.jobs import JobRegistry
 from coding_workflow.paths import issue_run_id, pr_run_id, run_dir
 from coding_workflow.server.dispatcher import Dispatcher
@@ -275,6 +284,130 @@ def issue_tick(
     }
 
 
+def next_stage_allowed(pr: dict) -> bool:
+    labels = list(pr.get("labels") or [])
+    return "Spec_Approved" in labels or "Plan_Running" in labels
+
+
+def apply_gate_labels(
+    client: object,
+    pr_number: int,
+    *,
+    conclusion: str,
+    reason: str = "",
+    run_id: str = "",
+) -> list[str]:
+    pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
+    status = workflow_status(pr)
+    if status == "Abort" or "Abort" in (pr.get("labels") or []):
+        return list(pr.get("labels") or [])
+    if conclusion == "auto_advance":
+        labels = set_workflow_status(client, pr_number, "Plan_Running")
+        if run_id:
+            write_state(run_dir(run_id), checkpoint="advanced", run_id=run_id)
+        write_gate_record(client, pr_number, "review_passed")
+        return labels
+    if conclusion == "wait_human":
+        labels = set_workflow_status(client, pr_number, "Spec_Done")
+        if run_id:
+            write_state(run_dir(run_id), checkpoint="waiting_human", run_id=run_id)
+        write_gate_record(client, pr_number, "review_passed")
+        return labels
+    block_pull(
+        client,
+        pr_number,
+        reason=reason or "Spec 失敗或校驗未通過",
+        next_step="人工確認後只能改成 Spec_Approved 或 Abort",
+    )
+    if run_id:
+        write_state(run_dir(run_id), checkpoint="blocked", run_id=run_id)
+    write_gate_record(client, pr_number, "blocked")
+    return list(client.get_pull(pr_number)["labels"])  # type: ignore[attr-defined]
+
+
+def handle_pr_feedback(client: object, pr_number: int, *, spec_text: str = "") -> str:
+    pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
+    status = workflow_status(pr)
+    if status not in {"Spec_Done", "Spec_Blocked"}:
+        return spec_text
+    comments = read_comments(client, source="pr", number=pr_number)
+    human = [item for item in comments if item.get("kind") == "human"]
+    acked = any("Spec 回饋已記錄" in str(item.get("body") or "") for item in comments)
+    if human and not acked:
+        add_comment(client, source="pr", number=pr_number, body=format_ack_comment(), kind="system_ack")
+    return spec_text
+
+
+def handle_human_gate(client: object, pr_number: int, *, dispatcher: Dispatcher | None = None) -> dict:
+    pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
+    labels = list(pr.get("labels") or [])
+    if "Abort" in labels:
+        cache = run_dir(f"pr-{pr_number}")
+        cache.mkdir(parents=True, exist_ok=True)
+        write_state(cache, checkpoint="aborted")
+        return {"action": "abort", "advance": False, "rerun_spec": False}
+    if "Spec_Approved" in labels:
+        write_gate_record(client, pr_number, "human_override")
+        if dispatcher is not None and not is_migrated("plan"):
+            try:
+                dispatcher.dispatch("plan", f"pr-{pr_number}", log=run_dir(f"pr-{pr_number}") / "plan.log")
+            except Exception as exc:  # noqa: BLE001
+                add_comment(
+                    client,
+                    source="pr",
+                    number=pr_number,
+                    body=f"## Plan 尚未遷入\n**結果：** {exc}\n**下一步：** 等待 plan 工作流遷入新控制面\n",
+                    kind="system_substage",
+                )
+        return {"action": "accept", "advance": True, "rerun_spec": False}
+    return {"action": "wait", "advance": False, "rerun_spec": False}
+
+
+def observe_gate(
+    client: object,
+    pr_number: int,
+    *,
+    spec_path: str,
+    level: str,
+    open_questions: list[str],
+) -> dict:
+    pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
+    comments = read_comments(client, source="pr", number=pr_number)
+    complexity = [name for name in pr.get("labels") or [] if str(name).startswith("Complexity_")]
+    status = workflow_status(pr)
+    nxt = "auto_advance" if status == "Plan_Running" else "wait_human"
+    if status == "Spec_Blocked":
+        nxt = "blocked"
+    return {
+        "spec_path": spec_path,
+        "level": level,
+        "complexity_label": complexity[0] if complexity else "",
+        "open_questions": list(open_questions),
+        "review_n": used_review_rounds(comments),
+        "next": nxt,
+        "status": status,
+    }
+
+
+def pr_tick(client: object, dispatcher: Dispatcher | None = None) -> dict:
+    handled = []
+    for pr in client.list_open_pulls():  # type: ignore[attr-defined]
+        number = int(pr["number"])
+        status = None
+        try:
+            status = workflow_status(pr)
+        except RuntimeError:
+            block_pull(client, number, reason="工作流狀態不唯一", next_step="人工整理標籤")
+            handled.append({"pr": number, "action": "blocked"})
+            continue
+        if status in {"Spec_Done", "Spec_Blocked"}:
+            handle_pr_feedback(client, number)
+            handled.append({"pr": number, "action": "ack"})
+        if status in {"Spec_Approved", "Abort"} or "Abort" in (pr.get("labels") or []):
+            handled.append({"pr": number, **handle_human_gate(client, number, dispatcher=dispatcher)})
+    return {"kind": "pr", "handled": handled, "started": 0}
+
+
 def run_once(
     dispatcher: Dispatcher,
     settings: ServerSettings,
@@ -286,7 +419,7 @@ def run_once(
     if "spec" in dispatcher.migrated():
         ticks = {
             "issue": issue_tick(dispatcher, settings, github, ensure_ok=ensure_ok),
-            "pr": idle_tick("pr", dispatcher),
+            "pr": pr_tick(github, dispatcher) if github is not None else idle_tick("pr", dispatcher),
         }
     else:
         ticks = {
