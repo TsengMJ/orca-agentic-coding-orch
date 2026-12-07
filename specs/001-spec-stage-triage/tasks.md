@@ -84,7 +84,7 @@
 - [X] T038 在 `src/coding_workflow/server/health.py` 露出 `LabelCatalog.ensure_ok` 與 `LabelCatalog.last_error`。完工後提交並 push
 - [X] T039 在 `src/coding_workflow/server/supervisor.py` 啟動時先 ensure-labels；`ensure_ok` 為假則不領 Ready、不做會改標籤的恢復寫入。完工後提交並 push
 - [X] T040 更新 `src/coding_workflow/workflows/registry.py` 與 `src/coding_workflow/server/dispatcher.py`：`spec` 套件可匯入後才允許分發；仍不得回退舊 `scripts/` 入口。完工後提交並 push
-- [ ] T041 跑 `uv run pytest tests/github tests/server/test_health_ensure.py -q`，確認 Phase 2 測試通過。完工後提交並 push
+- [X] T041 跑 `uv run pytest tests/github tests/server/test_health_ensure.py -q`，確認 Phase 2 測試通過。完工後提交並 push
 
 **Checkpoint**: 假 GitHub 上可補標、領取、開 PR、改掛 run_id；健康檢查看得到 ensure 結果
 
