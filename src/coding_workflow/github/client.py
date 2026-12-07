@@ -94,6 +94,26 @@ class LiveGitHub:
     def add_issue_comment(self, number: int, body: str, *, kind: str | None = None) -> None:
         self._gh(["issue", "comment", str(number), "--repo", self.repo, "--body", body])
 
+    def list_pulls(self) -> list[dict[str, Any]]:
+        raw = self._gh(
+            [
+                "pr",
+                "list",
+                "--repo",
+                self.repo,
+                "--state",
+                "all",
+                "--limit",
+                "100",
+                "--json",
+                "number,title,body,labels,state,isDraft,headRefName",
+            ]
+        )
+        pulls = []
+        for item in json.loads(raw or "[]"):
+            pulls.append(self.get_pull(int(item["number"])))
+        return pulls
+
     def list_open_pulls(self) -> list[dict[str, Any]]:
         raw = self._gh(
             [

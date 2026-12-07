@@ -16,12 +16,19 @@ def parse_issue_ref(body: str) -> int | None:
     return int(match.group(1))
 
 
-def find_pr_for_issue(client: object, issue_id: int) -> dict | None:
+def matching_prs(client: object, issue_id: int, *, include_closed: bool = False) -> list[dict]:
+    lister = getattr(client, "list_pulls", None) if include_closed else None
+    pulls = lister() if callable(lister) else client.list_open_pulls()  # type: ignore[attr-defined]
     matches = []
-    for pr in client.list_open_pulls():  # type: ignore[attr-defined]
+    for pr in pulls:
         ref = parse_issue_ref(str(pr.get("body") or ""))
         if ref == issue_id or pr.get("issue_id") == issue_id:
             matches.append(pr)
+    return matches
+
+
+def find_pr_for_issue(client: object, issue_id: int) -> dict | None:
+    matches = matching_prs(client, issue_id)
     if len(matches) > 1:
         raise RuntimeError(f"multiple open PRs point at issue {issue_id}")
     return matches[0] if matches else None

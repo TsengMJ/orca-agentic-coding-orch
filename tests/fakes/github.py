@@ -115,6 +115,10 @@ class FakeGitHub:
         self.calls.append(("list_open_pulls", ()))
         return [deepcopy(item) for item in self.pulls.values() if item["state"] == "open"]
 
+    def list_pulls(self) -> list[dict]:
+        self.calls.append(("list_pulls", ()))
+        return [deepcopy(item) for item in self.pulls.values()]
+
     def get_pull(self, number: int) -> dict:
         self.calls.append(("get_pull", (number,)))
         if number not in self.pulls:
