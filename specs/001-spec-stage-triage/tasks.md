@@ -65,7 +65,7 @@
 
 ### Implementation for Foundational
 
-- [ ] T022 在 `src/coding_workflow/github/labels.py` 實作 `data-model.md` 的 `LabelCatalog.exclusive_status` 與 `LabelCatalog.durable_metadata` 讀取。完工後提交並 push
+- [X] T022 在 `src/coding_workflow/github/labels.py` 實作 `data-model.md` 的 `LabelCatalog.exclusive_status` 與 `LabelCatalog.durable_metadata` 讀取。完工後提交並 push
 - [ ] T023 在 `src/coding_workflow/github/labels.py` 實作 ensure-labels，寫入 `data-model.md` 的 `LabelCatalog.ensure_ok` 與 `LabelCatalog.last_error`。完工後提交並 push
 - [ ] T024 在 `src/coding_workflow/github/labels.py` 實作互斥替換：只清 `data-model.md` 的 `LabelCatalog.exclusive_status`，保留 `PullRequest.complexity_label`。重試後仍失敗則回報失敗，不得假裝完成。完工後提交並 push
 - [ ] T025 在 `src/coding_workflow/github/labels.py` 實作複雜度置換，保證同時只有一個 `data-model.md` 的 `PullRequest.complexity_label`。完工後提交並 push
