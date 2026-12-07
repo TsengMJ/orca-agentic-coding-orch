@@ -90,7 +90,7 @@ github:
   # Product repo for Issues/PRs (override with AAC_GITHUB_REPO or per-run github.json).
   # When developing another project, point this at THAT repo — PRs must not silently
   # open on the orch tooling repo.
-  repo: TsengMJ/orca-agentic-coding-orch
+  repo: TsengMJ/agentic_wallet
   base: dev
   # Default collaboration: one Issue, one branch, one draft PR.
   # Branches are feature/<slug> or fix/<slug>. Pull requests merge into base.
@@ -106,17 +106,61 @@ github:
   # One workflow label at a time. Ready is on issues; the rest are on draft PRs.
   labels:
     ready: Ready
-    spec: Spec
-    plan: Plan
-    acceptance: Acceptance
-    implement: Implement
-    gate: Gate
+    # Done = stage finished successfully; human replaces with matching *_Approved
+    spec: Spec_Done
+    plan: Plan_Done
+    acceptance: Acceptance_Done
+    implement: Implement_Done
+    gate: Gate_Done
     spec_approved: Spec_Approved
     plan_approved: Plan_Approved
     acceptance_approved: Acceptance_Approved
     implement_approved: Implement_Approved
     gate_approved: Gate_Approved
+    spec_running: Spec_Running
+    plan_running: Plan_Running
+    acceptance_running: Acceptance_Running
+    implement_running: Implement_Running
+    gate_running: Gate_Running
+    spec_blocked: Spec_Blocked
+    plan_blocked: Plan_Blocked
+    acceptance_blocked: Acceptance_Blocked
+    implement_blocked: Implement_Blocked
+    gate_blocked: Gate_Blocked
     abort: Abort
+  # Exclusive workflow statuses vs durable metadata. Complexity_* and ongoing
+  # must not live in the exclusive set or replace would strip them.
+  label_catalog:
+    exclusive_status:
+      - Spec_Running
+      - Spec_Done
+      - Spec_Approved
+      - Spec_Blocked
+      - Abort
+      - Plan_Running
+      - Plan_Done
+      - Plan_Approved
+      - Plan_Blocked
+      - Acceptance_Running
+      - Acceptance_Done
+      - Acceptance_Approved
+      - Acceptance_Blocked
+      - Implement_Running
+      - Implement_Done
+      - Implement_Approved
+      - Implement_Blocked
+      - Gate_Running
+      - Gate_Done
+      - Gate_Approved
+      - Gate_Blocked
+    durable_metadata:
+      - Ready
+      - ongoing
+      - Complexity_BugFix
+      - Complexity_SmallEnhancement
+      - Complexity_NewFeature
+      - Complexity_Architecture
+      - Complexity_Security
 
 paths:
   aac_root: aac
