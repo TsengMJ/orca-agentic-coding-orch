@@ -156,17 +156,17 @@
 
 ### Implementation for User Story 2
 
-- [ ] T079 [US2] 在 `src/coding_workflow/server/scheduler.py` 列出 `ongoing` Issue，對上 `data-model.md` 的 `WorkflowRun.issue_id`。完工後提交並 push
-- [ ] T080 [US2] 在 `src/coding_workflow/server/scheduler.py` 用 `Refs #N` 或已存 `data-model.md` 的 `PullRequest.number` 找 PR，寫回 `WorkflowRun.pr_number`。完工後提交並 push
-- [ ] T081 [US2] 在 `src/coding_workflow/workflows/spec/publish.py` 讓恢復路徑在無 PR 時只補開一張，並把 `data-model.md` 的 `WorkflowRun.checkpoint` 從 claimed 推到 published。完工後提交並 push
-- [ ] T082 [US2] 在 `src/coding_workflow/server/scheduler.py` 依 `data-model.md` 的 `WorkflowRun.checkpoint` 與 `PullRequest.workflow_status` 決定接續、等待或受阻；平台標籤優先於本地 checkpoint。完工後提交並 push
-- [ ] T083 [US2] 在 `src/coding_workflow/review/comments.py` 解析已用 `data-model.md` 的 `ReviewRound.n`；格式不符則回報進度衝突。完工後提交並 push
-- [ ] T084 [US2] 在 `src/coding_workflow/workflows/spec/loop.py` 恢復時從已用 `data-model.md` `ReviewRound.n` 的下一輪接續，不重跑已通過輪次。完工後提交並 push
-- [ ] T085 [US2] 在 `src/coding_workflow/server/scheduler.py` 恢復時沿用 `data-model.md` 的 `InterventionGrade.label` 對應的既有複雜度標籤。完工後提交並 push
-- [ ] T086 [US2] 在 `src/coding_workflow/jobs.py` 與 `src/coding_workflow/server/scheduler.py` 檢查脫離 pid；仍存活則不重派同一 `data-model.md` 的 `WorkflowRun.run_id`。完工後提交並 push
-- [ ] T087 [US2] 在 `src/coding_workflow/server/scheduler.py` 找回半成功領取的開放 Issue，補上 `ongoing` 或標受阻，不得靜默遺失。完工後提交並 push
-- [ ] T088 [US2] 在 `src/coding_workflow/server/scheduler.py` 固定巡檢順序：先恢復，再領新 Ready。完工後提交並 push
-- [ ] T089 [US2] 跑 `uv run pytest tests/server -q`，確認 US2 測試通過。完工後提交並 push
+- [X] T079 [US2] 在 `src/coding_workflow/server/scheduler.py` 列出 `ongoing` Issue，對上 `data-model.md` 的 `WorkflowRun.issue_id`。完工後提交並 push
+- [X] T080 [US2] 在 `src/coding_workflow/server/scheduler.py` 用 `Refs #N` 或已存 `data-model.md` 的 `PullRequest.number` 找 PR，寫回 `WorkflowRun.pr_number`。完工後提交並 push
+- [X] T081 [US2] 在 `src/coding_workflow/workflows/spec/publish.py` 讓恢復路徑在無 PR 時只補開一張，並把 `data-model.md` 的 `WorkflowRun.checkpoint` 從 claimed 推到 published。完工後提交並 push
+- [X] T082 [US2] 在 `src/coding_workflow/server/scheduler.py` 依 `data-model.md` 的 `WorkflowRun.checkpoint` 與 `PullRequest.workflow_status` 決定接續、等待或受阻；平台標籤優先於本地 checkpoint。完工後提交並 push
+- [X] T083 [US2] 在 `src/coding_workflow/review/comments.py` 解析已用 `data-model.md` 的 `ReviewRound.n`；格式不符則回報進度衝突。完工後提交並 push
+- [X] T084 [US2] 在 `src/coding_workflow/workflows/spec/loop.py` 恢復時從已用 `data-model.md` `ReviewRound.n` 的下一輪接續，不重跑已通過輪次。完工後提交並 push
+- [X] T085 [US2] 在 `src/coding_workflow/server/scheduler.py` 恢復時沿用 `data-model.md` 的 `InterventionGrade.label` 對應的既有複雜度標籤。完工後提交並 push
+- [X] T086 [US2] 在 `src/coding_workflow/jobs.py` 與 `src/coding_workflow/server/scheduler.py` 檢查脫離 pid；仍存活則不重派同一 `data-model.md` 的 `WorkflowRun.run_id`。完工後提交並 push
+- [X] T087 [US2] 在 `src/coding_workflow/server/scheduler.py` 找回半成功領取的開放 Issue，補上 `ongoing` 或標受阻，不得靜默遺失。完工後提交並 push
+- [X] T088 [US2] 在 `src/coding_workflow/server/scheduler.py` 固定巡檢順序：先恢復，再領新 Ready。完工後提交並 push
+- [X] T089 [US2] 跑 `uv run pytest tests/server -q`，確認 US2 測試通過。完工後提交並 push
 
 **Checkpoint**: 重啟後不會重開 PR，也不會重跑已結束的 Spec
 
