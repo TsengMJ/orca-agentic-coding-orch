@@ -26,6 +26,13 @@ class JobRegistry:
         with self._lock:
             self._jobs[key] = proc
 
+    def living_pid(self, key: str) -> int | None:
+        with self._lock:
+            proc = self._jobs.get(key)
+            if proc is None or proc.poll() is not None:
+                return None
+            return proc.pid
+
     def snapshot(self) -> dict[str, int | None]:
         with self._lock:
             return {key: proc.pid for key, proc in self._jobs.items()}
