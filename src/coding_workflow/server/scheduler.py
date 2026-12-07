@@ -88,6 +88,7 @@ def list_ongoing_issues(client: object) -> list[dict]:
 
 
 def recover_half_claims(client: object) -> list[dict]:
+    """Find open issues whose Ready label is gone but ongoing was never written."""
     recovered: list[dict] = []
     for issue in list_open_issues(client):
         labels = list(issue.get("labels") or [])
@@ -248,6 +249,7 @@ def issue_tick(
     if not ensure_ok:
         return {**base, "reason": "label-ensure-failed"}
     recover_half_claims(client)
+    # Recovery of ongoing work always runs before a new Ready claim.
     recovered = recover_ongoing(
         client,
         repo=settings.github_repo,
