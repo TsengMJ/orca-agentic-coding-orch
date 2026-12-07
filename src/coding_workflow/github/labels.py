@@ -46,3 +46,34 @@ def ensure_labels(client: object, catalog: LabelCatalog | None = None) -> LabelC
     current.ensure_ok = not errors
     current.last_error = "; ".join(errors)
     return current
+
+
+def _pull_labels(client: object, number: int) -> list[str]:
+    return list(client.get_pull(number)["labels"])  # type: ignore[attr-defined]
+
+
+def replace_exclusive_status(
+    client: object,
+    number: int,
+    status: str,
+    catalog: LabelCatalog | None = None,
+    *,
+    retries: int = 3,
+) -> list[str]:
+    current = catalog or load_catalog()
+    if status not in current.exclusive_status:
+        raise ValueError(f"unknown exclusive status: {status}")
+    last_error: Exception | None = None
+    for _ in range(max(1, retries)):
+        labels = _pull_labels(client, number)
+        kept = [name for name in labels if name not in current.exclusive_status]
+        next_labels = [*kept, status]
+        try:
+            client.set_pull_labels(number, next_labels)  # type: ignore[attr-defined]
+            written = _pull_labels(client, number)
+            statuses = [name for name in written if name in current.exclusive_status]
+            if statuses == [status]:
+                return written
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+    raise RuntimeError(f"exclusive status write failed for PR {number}: {last_error}")
