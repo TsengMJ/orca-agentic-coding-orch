@@ -1,0 +1,58 @@
+"""Issue reads and claim helpers for the GitHub adapter."""
+
+from __future__ import annotations
+
+import re
+
+
+def read_issue(client: object, number: int) -> dict:
+    issue = client.get_issue(number)  # type: ignore[attr-defined]
+    return {
+        "id": issue["id"],
+        "title": issue.get("title") or "",
+        "body": issue.get("body") or "",
+        "comments": list(issue.get("comments") or []),
+        "state": issue.get("state") or "open",
+        "labels": list(issue.get("labels") or []),
+    }
+
+
+def list_open_issues(client: object) -> list[dict]:
+    return [read_issue(client, item["id"]) for item in client.list_open_issues()]  # type: ignore[attr-defined]
+
+
+def is_claimed(labels: list[str]) -> bool:
+    return "ongoing" in labels
+
+
+def is_ready(issue: dict) -> bool:
+    labels = list(issue.get("labels") or [])
+    return issue.get("state") == "open" and "Ready" in labels and "ongoing" not in labels
+
+
+def claim_issue(client: object, number: int) -> dict:
+    issue = read_issue(client, number)
+    labels = list(issue["labels"])
+    if "ongoing" not in labels:
+        client.set_issue_labels(number, [*labels, "ongoing"])  # type: ignore[attr-defined]
+        labels = list(read_issue(client, number)["labels"])
+    if "Ready" in labels:
+        client.set_issue_labels(number, [name for name in labels if name != "Ready"])  # type: ignore[attr-defined]
+    return read_issue(client, number)
+
+
+def slugify(title: str) -> str:
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", title.strip().lower()).strip("-")
+    return slug or "issue"
+
+
+def branch_for_issue(issue: dict) -> str:
+    labels = [name.lower() for name in (issue.get("labels") or [])]
+    title = str(issue.get("title") or "")
+    kind = "fix" if "bug" in labels or title.lower().startswith("fix:") else "feature"
+    return f"{kind}/{slugify(title)}"
+
+
+def wipe_issue_labels(client: object, number: int) -> dict:
+    client.set_issue_labels(number, ["ongoing"])  # type: ignore[attr-defined]
+    return read_issue(client, number)
