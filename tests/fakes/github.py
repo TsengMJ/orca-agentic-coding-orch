@@ -121,6 +121,9 @@ class FakeGitHub:
             raise RuntimeError(f"pr {number} not found")
         return deepcopy(self.pulls[number])
 
+    def ensure_branch(self, branch: str, base: str = "dev") -> None:
+        self.calls.append(("ensure_branch", (branch, base)))
+
     def create_draft_pull(
         self,
         *,

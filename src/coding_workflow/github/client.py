@@ -155,9 +155,28 @@ class LiveGitHub:
             "comments": comments,
         }
 
+    def ensure_branch(self, branch: str, base: str = "dev") -> None:
+        try:
+            self._gh(["api", f"repos/{self.repo}/git/ref/heads/{branch}"])
+            return
+        except RuntimeError:
+            pass
+        sha = json.loads(self._gh(["api", f"repos/{self.repo}/git/ref/heads/{base}"]))["object"]["sha"]
+        self._gh(
+            [
+                "api",
+                f"repos/{self.repo}/git/refs",
+                "--method",
+                "POST",
+                "--raw-field",
+                f"ref=refs/heads/{branch}",
+                "--raw-field",
+                f"sha={sha}",
+            ]
+        )
+
     def create_draft_pull(self, *, title: str, body: str, branch: str, base: str = "dev") -> dict[str, Any]:
-        self._gh(["api", f"repos/{self.repo}/git/refs/heads/{base}"])
-        # Branch is created by the spec workflow before opening the PR.
+        self.ensure_branch(branch, base=base)
         raw = self._gh(
             [
                 "pr",
