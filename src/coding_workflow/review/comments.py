@@ -67,6 +67,18 @@ def format_gate_comment(result: str) -> str:
     return f"## Spec 閘門\n**結果：** {result}\n"
 
 
+def write_gate_record(client: object, pr_number: int, result: str) -> dict:
+    from coding_workflow.github.pulls import add_comment
+
+    return add_comment(
+        client,
+        source="pr",
+        number=pr_number,
+        body=format_gate_comment(result),
+        kind="system_substage",
+    )
+
+
 def format_substage_comment(*, run_id: str, kind: str, summary: str, commit: str, next_step: str) -> str:
     return (
         f"## Spec 子階段 · {kind}\n"
