@@ -100,17 +100,17 @@
 
 > 先寫這些測試，確認失敗後再實作
 
-- [ ] T042 [P] [US1] 撰寫失敗測試 `tests/server/test_issue_poll_claim.py`：Ready 被領成 `ongoing`，同一 Issue 不會開工兩次。完工後提交並 push
-- [ ] T043 [P] [US1] 撰寫失敗測試 `tests/spec/test_publish_before_spec.py`：規格尚未寫出前已有草稿 PR，`Issue.labels` 只留 `ongoing`。完工後提交並 push
-- [ ] T044 [P] [US1] 撰寫失敗測試 `tests/spec/test_classify.py`：`InterventionGrade.level`、`InterventionGrade.label`、`InterventionGrade.reason`；空白／截圖／矛盾／未決問題至少升到需人類確認。完工後提交並 push
-- [ ] T045 [P] [US1] 撰寫失敗測試 `tests/spec/test_classify_upgrade.py`：`InterventionGrade` 只上修不下修；上修後換 `Complexity_*`。完工後提交並 push
-- [ ] T046 [P] [US1] 撰寫失敗測試 `tests/spec/test_generate_spec.py`：`SpecDocument.path`、`SpecDocument.language`、`SpecDocument.sources` 含正文與留言；無留言須註明。完工後提交並 push
-- [ ] T047 [P] [US1] 撰寫失敗測試 `tests/spec/test_reread_comments.py`：生成／調整／校驗開始前重讀 `Issue.comments` 與 PR 人類回饋。完工後提交並 push
-- [ ] T048 [P] [US1] 撰寫失敗測試 `tests/review/test_review_round.py`：`ReviewRound.n`、`ReviewRound.approved`、`ReviewRound.blockers`、`ReviewRound.suggestions`、`ReviewRound.questions`；無 blocker 即通過；最多 3 次。完工後提交並 push
-- [ ] T049 [P] [US1] 撰寫失敗測試 `tests/review/test_comment_grammar.py`：校驗留言符合 `contracts/review-comments.md` 的 `ReviewRound` 文法。完工後提交並 push
-- [ ] T050 [P] [US1] 撰寫失敗測試 `tests/spec/test_same_model_reject.py`：生成與校驗模型相同則不得開始。完工後提交並 push
-- [ ] T051 [P] [US1] 撰寫失敗測試 `tests/spec/test_substage_record.py`：`SubstageRecord.kind`、`SubstageRecord.commit`、`SubstageRecord.comment`、`SubstageRecord.completed_at`；缺 commit 或繁中留言則未完成。完工後提交並 push
-- [ ] T052 [P] [US1] 撰寫失敗測試 `tests/spec/test_incomplete_issue_still_specs.py`：不完整 Issue 仍寫出 `SpecDocument` 必填欄位與未決問題。完工後提交並 push
+- [X] T042 [P] [US1] 撰寫失敗測試 `tests/server/test_issue_poll_claim.py`：Ready 被領成 `ongoing`，同一 Issue 不會開工兩次。完工後提交並 push
+- [X] T043 [P] [US1] 撰寫失敗測試 `tests/spec/test_publish_before_spec.py`：規格尚未寫出前已有草稿 PR，`Issue.labels` 只留 `ongoing`。完工後提交並 push
+- [X] T044 [P] [US1] 撰寫失敗測試 `tests/spec/test_classify.py`：`InterventionGrade.level`、`InterventionGrade.label`、`InterventionGrade.reason`；空白／截圖／矛盾／未決問題至少升到需人類確認。完工後提交並 push
+- [X] T045 [P] [US1] 撰寫失敗測試 `tests/spec/test_classify_upgrade.py`：`InterventionGrade` 只上修不下修；上修後換 `Complexity_*`。完工後提交並 push
+- [X] T046 [P] [US1] 撰寫失敗測試 `tests/spec/test_generate_spec.py`：`SpecDocument.path`、`SpecDocument.language`、`SpecDocument.sources` 含正文與留言；無留言須註明。完工後提交並 push
+- [X] T047 [P] [US1] 撰寫失敗測試 `tests/spec/test_reread_comments.py`：生成／調整／校驗開始前重讀 `Issue.comments` 與 PR 人類回饋。完工後提交並 push
+- [X] T048 [P] [US1] 撰寫失敗測試 `tests/review/test_review_round.py`：`ReviewRound.n`、`ReviewRound.approved`、`ReviewRound.blockers`、`ReviewRound.suggestions`、`ReviewRound.questions`；無 blocker 即通過；最多 3 次。完工後提交並 push
+- [X] T049 [P] [US1] 撰寫失敗測試 `tests/review/test_comment_grammar.py`：校驗留言符合 `contracts/review-comments.md` 的 `ReviewRound` 文法。完工後提交並 push
+- [X] T050 [P] [US1] 撰寫失敗測試 `tests/spec/test_same_model_reject.py`：生成與校驗模型相同則不得開始。完工後提交並 push
+- [X] T051 [P] [US1] 撰寫失敗測試 `tests/spec/test_substage_record.py`：`SubstageRecord.kind`、`SubstageRecord.commit`、`SubstageRecord.comment`、`SubstageRecord.completed_at`；缺 commit 或繁中留言則未完成。完工後提交並 push
+- [X] T052 [P] [US1] 撰寫失敗測試 `tests/spec/test_incomplete_issue_still_specs.py`：不完整 Issue 仍寫出 `SpecDocument` 必填欄位與未決問題。完工後提交並 push
 
 ### Implementation for User Story 1
 
