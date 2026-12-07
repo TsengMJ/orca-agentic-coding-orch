@@ -95,11 +95,21 @@ class FakeGitHub:
         self.calls.append(("set_issue_labels", (number, tuple(labels))))
         self.issues[number]["labels"] = list(labels)
 
-    def add_issue_comment(self, number: int, body: str, *, author: str = "coding-workflow") -> None:
+    def add_issue_comment(
+        self,
+        number: int,
+        body: str,
+        *,
+        author: str = "coding-workflow",
+        kind: str | None = None,
+    ) -> None:
         self.calls.append(("add_issue_comment", (number, body)))
         if self.fail_comments:
             raise RuntimeError("comment write failed")
-        self.issues[number]["comments"].append(_comment(author, body))
+        item = _comment(author, body)
+        if kind:
+            item["kind"] = kind
+        self.issues[number]["comments"].append(item)
 
     def list_open_pulls(self) -> list[dict]:
         self.calls.append(("list_open_pulls", ()))
@@ -145,8 +155,18 @@ class FakeGitHub:
             raise RuntimeError("exclusive label write failed")
         self.pulls[number]["labels"] = list(labels)
 
-    def add_pull_comment(self, number: int, body: str, *, author: str = "coding-workflow") -> None:
+    def add_pull_comment(
+        self,
+        number: int,
+        body: str,
+        *,
+        author: str = "coding-workflow",
+        kind: str | None = None,
+    ) -> None:
         self.calls.append(("add_pull_comment", (number, body)))
         if self.fail_comments:
             raise RuntimeError("comment write failed")
-        self.pulls[number]["comments"].append(_comment(author, body))
+        item = _comment(author, body)
+        if kind:
+            item["kind"] = kind
+        self.pulls[number]["comments"].append(item)

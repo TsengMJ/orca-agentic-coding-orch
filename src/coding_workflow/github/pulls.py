@@ -65,6 +65,65 @@ def set_workflow_status(client: object, number: int, status: str) -> list[str]:
     return replace_exclusive_status(client, number, status, load_catalog())
 
 
+def _kind_from_body(body: str) -> str:
+    if body.startswith("## Spec 對抗"):
+        return "review_round"
+    if body.startswith("## Spec 回饋已記錄"):
+        return "system_ack"
+    if body.startswith("## "):
+        return "system_substage"
+    return "human"
+
+
+def read_comments(client: object, *, source: str, number: int) -> list[dict]:
+    if source == "issue":
+        raw = client.get_issue(number)["comments"]  # type: ignore[attr-defined]
+    elif source == "pr":
+        raw = client.get_pull(number)["comments"]  # type: ignore[attr-defined]
+    else:
+        raise ValueError(f"unknown comment source: {source}")
+    comments = []
+    for item in raw:
+        body = str(item.get("body") or "")
+        comments.append(
+            {
+                "source": source,
+                "author": item.get("author") or "",
+                "body": body,
+                "created_at": item.get("created_at") or "",
+                "kind": item.get("kind") or _kind_from_body(body),
+            }
+        )
+    return comments
+
+
+def add_comment(
+    client: object,
+    *,
+    source: str,
+    number: int,
+    body: str,
+    kind: str,
+    retries: int = 3,
+) -> dict:
+    last_error: Exception | None = None
+    for _ in range(max(1, retries)):
+        try:
+            if source == "issue":
+                client.add_issue_comment(number, body, kind=kind)  # type: ignore[attr-defined]
+            elif source == "pr":
+                client.add_pull_comment(number, body, kind=kind)  # type: ignore[attr-defined]
+            else:
+                raise ValueError(f"unknown comment source: {source}")
+            comments = read_comments(client, source=source, number=number)
+            written = comments[-1]
+            written["kind"] = kind
+            return written
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+    raise RuntimeError(f"comment write failed: {last_error}")
+
+
 def workflow_status(pr: dict, catalog=None) -> str | None:
     current = catalog or load_catalog()
     found = [name for name in pr.get("labels") or [] if name in current.exclusive_status]
