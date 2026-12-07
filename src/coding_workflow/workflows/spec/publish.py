@@ -10,7 +10,7 @@ from coding_workflow.github.pulls import (
     set_workflow_status,
 )
 from coding_workflow.paths import issue_run_id, pr_run_id, relocate_run
-from coding_workflow.state import write_github_json
+from coding_workflow.state import write_github_json, write_state
 from coding_workflow.paths import run_dir
 
 
@@ -50,6 +50,14 @@ def publish_for_issue(client: object, issue_id: int, *, repo: str, root=None) ->
         repo=repo,
         issue=issue_id,
         pr=int(pr["number"]),
+        branch=branch,
+        run_id=new_id,
+    )
+    write_state(
+        cache_dir,
+        checkpoint="published",
+        issue_id=issue_id,
+        pr_number=int(pr["number"]),
         branch=branch,
         run_id=new_id,
     )
