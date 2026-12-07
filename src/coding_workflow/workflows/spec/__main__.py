@@ -141,6 +141,48 @@ def run_spec(
     pr_number = int(published["pr"]["number"])
     branch = str(published["branch"])
     run_id = published["run_id"]
+    try:
+        return _run_spec_after_publish(
+            client=client,
+            issue_id=issue_id,
+            repo=repo,
+            pr_number=pr_number,
+            branch=branch,
+            run_id=run_id,
+            workflow=workflow,
+            owner=owner,
+            reviewer=reviewer,
+            review_fixture=review_fixture,
+            commit_fn=commit_fn,
+        )
+    except Exception as exc:  # noqa: BLE001
+        from coding_workflow.github.pulls import block_pull
+
+        labels = list(client.get_pull(pr_number).get("labels") or [])  # type: ignore[attr-defined]
+        if "Abort" not in labels:
+            block_pull(
+                client,
+                pr_number,
+                reason=str(exc) or "Spec 失敗",
+                next_step="人工確認後只能改成 Spec_Approved 或 Abort",
+            )
+        raise
+
+
+def _run_spec_after_publish(
+    *,
+    client: object,
+    issue_id: int,
+    repo: str,
+    pr_number: int,
+    branch: str,
+    run_id: str,
+    workflow: dict,
+    owner: str,
+    reviewer: str,
+    review_fixture: dict | None,
+    commit_fn,
+) -> dict:
     ensure_run_dirs(run_id)
     publish_commit = _commit_or_fail(
         repo=repo,
@@ -264,7 +306,7 @@ def run_spec(
     )
     from coding_workflow.workflows.spec.loop import reread_gate_inputs, write_spec_end_status
 
-    gate_inputs = reread_gate_inputs(client, pr_number=pr_number, grade=grade)
+    gate_inputs = reread_gate_inputs(client, pr_number=pr_number, grade=grade, spec_path=spec_path)
     if gate_inputs.get("workflow_status") == "Abort":
         return {
             "run_id": run_id,
@@ -288,6 +330,10 @@ def run_spec(
         blocked=looped["status"] == "blocked",
     )
     write_spec_end_status(client, pr_number, gate["conclusion"], run_id=run_id)
+    from coding_workflow.state import write_state
+    from coding_workflow.paths import run_dir
+
+    write_state(run_dir(run_id), gate_conclusion=gate["conclusion"], run_id=run_id)
     add_comment(
         client,
         source="pr",

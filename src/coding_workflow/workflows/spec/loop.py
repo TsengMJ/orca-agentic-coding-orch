@@ -128,14 +128,36 @@ def record_substage(
     return record
 
 
-def reread_gate_inputs(client: object, *, pr_number: int, grade: dict) -> dict:
+def _open_questions_from_spec(text: str) -> list[str] | None:
+    if "## 未決問題" not in text:
+        return None
+    section = text.split("## 未決問題", 1)[1]
+    if "\n## " in section:
+        section = section.split("\n## ", 1)[0]
+    questions: list[str] = []
+    for line in section.splitlines():
+        item = line.strip()
+        if not item.startswith("- "):
+            continue
+        value = item[2:].strip()
+        if value and value not in {"無", "無。"}:
+            questions.append(value)
+    return questions
+
+
+def reread_gate_inputs(client: object, *, pr_number: int, grade: dict, spec_path: Path | None = None) -> dict:
     pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
     complexity = [name for name in pr.get("labels") or [] if str(name).startswith("Complexity_")]
     from coding_workflow.github.pulls import workflow_status
 
+    questions = list(grade.get("open_questions") or [])
+    if spec_path is not None and spec_path.is_file():
+        parsed = _open_questions_from_spec(spec_path.read_text(encoding="utf-8"))
+        if parsed is not None:
+            questions = parsed
     return {
         "complexity_label": complexity[0] if len(complexity) == 1 else "",
-        "open_questions": list(grade.get("open_questions") or []),
+        "open_questions": questions,
         "workflow_status": workflow_status(pr),
         "labels": list(pr.get("labels") or []),
     }

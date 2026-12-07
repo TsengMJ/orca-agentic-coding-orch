@@ -28,7 +28,7 @@ from coding_workflow.paths import issue_run_id, pr_run_id, run_dir
 from coding_workflow.server.dispatcher import Dispatcher
 from coding_workflow.server.settings import ServerSettings
 from coding_workflow.state import ensure_run_dirs, load_github_json, write_github_json, write_state
-from coding_workflow.workflows.spec.publish import recover_publish
+from coding_workflow.workflows.spec.publish import publish_for_issue, recover_publish
 
 TERMINAL_STATUSES = {
     "Spec_Done",
@@ -265,10 +265,16 @@ def issue_tick(
         registry=dispatcher.registry,
         dispatcher=dispatcher,
     )
-    claimed = poll_ready_issues(client, max_jobs=settings.max_jobs)
+    claimed = (
+        poll_ready_issues(client, max_jobs=settings.max_jobs)
+        if dispatcher.registry.can_start()
+        else []
+    )
     run_ids = [persist_claim(settings.github_repo, item) for item in claimed]
     started = 0
     for issue, run_id in zip(claimed, run_ids, strict=True):
+        published = publish_for_issue(client, int(issue["id"]), repo=settings.github_repo)
+        run_id = published["run_id"]
         if not dispatcher.registry.can_start():
             break
         log = run_dir(run_id) / "spec.log"
@@ -409,6 +415,21 @@ def pr_tick(client: object, dispatcher: Dispatcher | None = None) -> dict:
             block_pull(client, number, reason="工作流狀態不唯一", next_step="人工整理標籤")
             handled.append({"pr": number, "action": "blocked"})
             continue
+        if status == "Spec_Running":
+            from coding_workflow.paths import ROOT
+            from coding_workflow.state import load_state
+
+            conclusion = ""
+            runtime = ROOT / "aac" / ".run"
+            if runtime.is_dir():
+                for path in runtime.glob(f"*-pr-{number}"):
+                    conclusion = str(load_state(path).get("gate_conclusion") or "")
+                    if conclusion:
+                        break
+            if conclusion == "auto_advance":
+                apply_gate_labels(client, number, conclusion="auto_advance")
+                handled.append({"pr": number, "action": "auto_advance"})
+                continue
         if status in {"Spec_Done", "Spec_Blocked"}:
             handle_pr_feedback(client, number)
             handled.append({"pr": number, "action": "ack"})

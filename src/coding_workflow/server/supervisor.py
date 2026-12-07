@@ -17,7 +17,7 @@ from coding_workflow.paths import CONFIG_PATH
 from coding_workflow.server.dispatcher import Dispatcher
 from coding_workflow.server.health import health_payload, start_health_server
 from coding_workflow.server.lock import acquire_lock
-from coding_workflow.server.scheduler import Heartbeats, cron_loop, idle_tick, issue_tick, run_once
+from coding_workflow.server.scheduler import Heartbeats, cron_loop, idle_tick, issue_tick, pr_tick, run_once
 from coding_workflow.server.settings import server_settings
 
 
@@ -121,7 +121,7 @@ def run_server(
             cron_loop(
                 "pr",
                 settings.pr_poll_sec,
-                lambda: idle_tick("pr", dispatcher),
+                lambda: pr_tick(client, dispatcher),
                 stop,
                 heartbeats,
             )
