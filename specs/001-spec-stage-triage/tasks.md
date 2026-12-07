@@ -82,7 +82,7 @@
 - [X] T036 在 `src/coding_workflow/paths.py` 實作 `data-model.md` 的 `WorkflowRun.run_id` 改掛 `aac/docs/` 與 `aac/.run/`；目標已存在不得覆寫。完工後提交並 push
 - [X] T037 在 `src/coding_workflow/jobs.py` 增加 run_id 重綁，讓改掛後工作登錄不再指向舊 id。完工後提交並 push
 - [X] T038 在 `src/coding_workflow/server/health.py` 露出 `LabelCatalog.ensure_ok` 與 `LabelCatalog.last_error`。完工後提交並 push
-- [ ] T039 在 `src/coding_workflow/server/supervisor.py` 啟動時先 ensure-labels；`ensure_ok` 為假則不領 Ready、不做會改標籤的恢復寫入。完工後提交並 push
+- [X] T039 在 `src/coding_workflow/server/supervisor.py` 啟動時先 ensure-labels；`ensure_ok` 為假則不領 Ready、不做會改標籤的恢復寫入。完工後提交並 push
 - [ ] T040 更新 `src/coding_workflow/workflows/registry.py` 與 `src/coding_workflow/server/dispatcher.py`：`spec` 套件可匯入後才允許分發；仍不得回退舊 `scripts/` 入口。完工後提交並 push
 - [ ] T041 跑 `uv run pytest tests/github tests/server/test_health_ensure.py -q`，確認 Phase 2 測試通過。完工後提交並 push
 
