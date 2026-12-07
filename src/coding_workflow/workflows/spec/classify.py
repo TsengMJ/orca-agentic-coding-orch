@@ -93,6 +93,25 @@ def classify_issue(issue: dict) -> dict:
     }
 
 
+def apply_grade(client: object, pr_number: int, grade: dict, *, run_id: str, root=None) -> list[str]:
+    from coding_workflow.github.labels import swap_complexity
+    from coding_workflow.paths import run_dir
+    from coding_workflow.state import write_state
+
+    labels = swap_complexity(client, pr_number, grade["label"])
+    cache = run_dir(run_id, root)
+    cache.mkdir(parents=True, exist_ok=True)
+    write_state(
+        cache,
+        checkpoint="classified",
+        level=grade["level"],
+        complexity_label=grade["label"],
+        open_questions=list(grade.get("open_questions") or []),
+        run_id=run_id,
+    )
+    return labels
+
+
 def upgrade_grade(current: dict, new_level: str) -> dict:
     if new_level not in RANK:
         raise ValueError(f"unknown level: {new_level}")
