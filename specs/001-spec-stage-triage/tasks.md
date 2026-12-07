@@ -126,7 +126,7 @@
 - [X] T062 [P] [US1] 在 `src/coding_workflow/review/comments.py` 實作校驗輪次、子階段、ack、閘門留言格式，對應 `data-model.md` 的 `ReviewRound.comment grammar` 與 `contracts/review-comments.md`。完工後提交並 push
 - [X] T063 [US1] 在 `src/coding_workflow/review/loop.py` 實作一輪校驗：填 `data-model.md` 的 `ReviewRound.n`、`ReviewRound.approved`、`ReviewRound.blockers`、`ReviewRound.suggestions`、`ReviewRound.questions`；無 blocker 即通過。完工後提交並 push
 - [X] T064 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 串接校驗：開始前重讀留言；未通過且未滿 3 次則調整後再校驗；通過即停。設 `data-model.md` 的 `WorkflowRun.checkpoint` 為 `reviewed` 或 `fixed`。完工後提交並 push
-- [ ] T065 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 於第 3 次仍未通過時結束迴圈，結論為 blocked，不得開第 4 次。`data-model.md` 的 `ReviewRound.n` 上限為 3。完工後提交並 push
+- [X] T065 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 於第 3 次仍未通過時結束迴圈，結論為 blocked，不得開第 4 次。`data-model.md` 的 `ReviewRound.n` 上限為 3。完工後提交並 push
 - [ ] T066 [US1] 在 `src/coding_workflow/slots.py` 與 `src/coding_workflow/workflows/spec/__main__.py` 檢查 `stage_models.spec` 兩側模型不同；相同則拒絕開工並留言。完工後提交並 push
 - [ ] T067 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 為 `data-model.md` 的 `SubstageRecord.kind`、`SubstageRecord.commit`、`SubstageRecord.comment`、`SubstageRecord.completed_at` 留下提交與繁中留言；缺一項不得進入下一步。完工後提交並 push
 - [ ] T068 [US1] 在 `src/coding_workflow/workflows/spec/__main__.py` 接上 publish → classify → generate → review／fix，並輸出閘門結論 `auto_advance` | `wait_human` | `blocked`。完工後提交並 push
