@@ -32,7 +32,7 @@
 - [X] T002 [P] 建立 `src/coding_workflow/github/__init__.py` 空套件。完工後提交並 push
 - [X] T003 [P] 建立 `src/coding_workflow/review/__init__.py` 空套件。完工後提交並 push
 - [X] T004 [P] 建立 `src/coding_workflow/workflows/spec/__init__.py` 空套件。完工後提交並 push
-- [ ] T005 [P] 建立測試目錄骨架 `tests/github/`、`tests/spec/`、`tests/server/`、`tests/fakes/`。完工後提交並 push
+- [X] T005 [P] 建立測試目錄骨架 `tests/github/`、`tests/spec/`、`tests/server/`、`tests/fakes/`。完工後提交並 push
 - [ ] T006 在 `config/workflow.yaml` 新增 Spec 標籤目錄：`ongoing` 與五個 `Complexity_*` 放在獨立鍵，不併入會被互斥清掉的工作流狀態集合。對應 `data-model.md` 的 `LabelCatalog.exclusive_status` 與 `LabelCatalog.durable_metadata`。完工後提交並 push
 - [ ] T007 讓 `src/coding_workflow/config.py` 與 `src/coding_workflow/server/settings.py` 讀取 T006 的兩份標籤目錄。完工後提交並 push
 - [ ] T008 在 `tests/fakes/github.py` 建立假 GitHub：可列出／改 Issue 與 PR 標籤、讀寫留言、開草稿 PR、模擬 ensure 失敗與留言失敗。完工後提交並 push
