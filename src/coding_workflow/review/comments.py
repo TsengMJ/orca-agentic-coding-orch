@@ -42,6 +42,11 @@ def parse_review_rounds(comments: list[dict]) -> list[dict]:
     return rounds
 
 
+def used_review_n(comments: list[dict]) -> int:
+    """Return the highest parsed review round. Unparseable review comments are a progress conflict."""
+    return used_review_rounds(comments)
+
+
 def used_review_rounds(comments: list[dict]) -> int:
     rounds = parse_review_rounds(comments)
     if not rounds:
