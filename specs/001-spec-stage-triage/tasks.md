@@ -222,7 +222,7 @@
 - [X] T117 跑 `uv run pytest tests -q`，確認全量測試通過。完工後提交並 push
 - [X] T118 依 `specs/001-spec-stage-triage/quickstart.md` 跑場景 1 到 6 的自動驗證，並把結果記在 `specs/001-spec-stage-triage/quickstart.md` 對應段落。完工後提交並 push
 - [X] T119 確認 `src/coding_workflow/` 新路徑會開產品倉 PR，且忽略舊設定 `github.open_pr: false` 作為 Spec 入口開關。測試放在 `tests/spec/test_open_pr_required.py`。完工後提交並 push
-- [ ] T120 確認 `github.max_jobs` 仍為同時 Spec 上限，測試放在 `tests/server/test_max_jobs.py`。完工後提交並 push
+- [X] T120 確認 `github.max_jobs` 仍為同時 Spec 上限，測試放在 `tests/server/test_max_jobs.py`。完工後提交並 push
 
 ---
 
