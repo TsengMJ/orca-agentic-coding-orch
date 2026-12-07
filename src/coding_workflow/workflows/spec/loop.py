@@ -1,0 +1,90 @@
+"""Spec generate / review / fix loop."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from coding_workflow.github.issues import read_issue
+from coding_workflow.github.pulls import read_comments
+from coding_workflow.review.loop import judge_review, next_review_action
+from coding_workflow.slots import resolve_slot
+
+
+def models_are_distinct(cfg: dict) -> bool:
+    stage = (cfg.get("stage_models") or {}).get("spec") or {}
+    owner = stage.get("A")
+    reviewer = stage.get("B")
+    if not owner or not reviewer:
+        owner = resolve_slot(cfg, "A", stage="spec")["model"]
+        reviewer = resolve_slot(cfg, "B", stage="spec")["model"]
+    return str(owner) != str(reviewer)
+
+
+def collect_sources(client: object, *, issue_id: int, pr_number: int | None) -> dict:
+    issue = read_issue(client, issue_id)
+    pr_comments = read_comments(client, source="pr", number=pr_number) if pr_number else []
+    return {
+        "issue": issue,
+        "issue_comments": list(issue.get("comments") or []),
+        "pr_comments": [item for item in pr_comments if item.get("kind") == "human" or item.get("author") != "coding-workflow"],
+    }
+
+
+def generate_spec(path: Path, *, issue: dict, pr_comments: list[dict]) -> str:
+    comments = list(issue.get("comments") or []) + list(pr_comments)
+    human = [item for item in comments if item.get("kind", "human") == "human" or item.get("author") != "coding-workflow"]
+    comment_lines = [f"- {item.get('body')}" for item in human] or ["- 未發現補充留言"]
+    title = str(issue.get("title") or "").strip() or "（標題空白）"
+    body = str(issue.get("body") or "").strip() or "（內文空白）"
+    questions = []
+    if not str(issue.get("title") or "").strip() or not str(issue.get("body") or "").strip():
+        questions.append("Issue 內容不完整，最終目標待確認")
+    question_lines = [f"- {item}" for item in questions] or ["- 無"]
+    text = "\n".join(
+        [
+            f"# 規格：{title}",
+            "",
+            "## 目標",
+            body,
+            "",
+            "## 範圍",
+            "以 Issue 正文與留言為準，只處理本次可觀察行為。",
+            "",
+            "## 驗收",
+            "- 完成後可依 Issue 目標與留言中的限制核對結果。",
+            "",
+            "## 失敗與邊界",
+            "- 讀不到 Issue 或留言時停止自動前進。",
+            "",
+            "## 來源",
+            f"- Issue #{issue.get('id')}",
+            *comment_lines,
+            "",
+            "## 未決問題",
+            *question_lines,
+            "",
+        ]
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return text
+
+
+def substage_complete(record: dict) -> bool:
+    return bool(record.get("commit") and record.get("comment") and record.get("completed_at") and record.get("kind"))
+
+
+def run_review_rounds(verdicts: list[dict]) -> dict:
+    used = 0
+    last = {"approved": False, "blockers": ["no review"], "n": 0}
+    for index, verdict in enumerate(verdicts, start=1):
+        used = index
+        last = judge_review(verdict, n=index)
+        action = next_review_action(last, used=used)
+        if action == "pass":
+            return {"status": "passed", "used": used, "last": last}
+        if action == "blocked":
+            return {"status": "blocked", "used": used, "last": last}
+    if used >= 3 and not last.get("approved"):
+        return {"status": "blocked", "used": used, "last": last}
+    return {"status": "passed" if last.get("approved") else "blocked", "used": used, "last": last}

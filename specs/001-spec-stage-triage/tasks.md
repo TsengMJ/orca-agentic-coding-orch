@@ -120,7 +120,7 @@
 - [X] T056 [US1] 在 `src/coding_workflow/workflows/spec/publish.py` 立刻開或沿用 PR，寫入 `data-model.md` 的 `PullRequest.number`、`PullRequest.issue_id`、`PullRequest.branch`。完工後提交並 push
 - [X] T057 [US1] 在 `src/coding_workflow/workflows/spec/publish.py` 於 PR 成功後改掛 `data-model.md` 的 `WorkflowRun.run_id` 為 pr-id，並更新 `WorkflowRun.pr_number` 與 `WorkflowRun.checkpoint=published`。完工後提交並 push
 - [X] T058 [US1] 在 `src/coding_workflow/workflows/spec/classify.py` 實作 `data-model.md` 的五級 `InterventionGrade.level` 與對應 `InterventionGrade.label`、`InterventionGrade.reason`。完工後提交並 push
-- [ ] T059 [US1] 在 `src/coding_workflow/workflows/spec/classify.py` 實作 `data-model.md` 的 `InterventionGrade.open_questions` 與上修規則；寫入 `PullRequest.complexity_label` 並設 `WorkflowRun.checkpoint=classified`。完工後提交並 push
+- [X] T059 [US1] 在 `src/coding_workflow/workflows/spec/classify.py` 實作 `data-model.md` 的 `InterventionGrade.open_questions` 與上修規則；寫入 `PullRequest.complexity_label` 並設 `WorkflowRun.checkpoint=classified`。完工後提交並 push
 - [ ] T060 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 實作生成前重讀 `data-model.md` 的 `Issue.comments` 與 `PullRequest.comments`。完工後提交並 push
 - [ ] T061 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 寫出 `data-model.md` 的 `SpecDocument.path`、`SpecDocument.language`、`SpecDocument.sources`、`SpecDocument.required`。提交到產品倉 PR 分支，並設 `WorkflowRun.checkpoint=generated`。完工後提交並 push
 - [ ] T062 [P] [US1] 在 `src/coding_workflow/review/comments.py` 實作校驗輪次、子階段、ack、閘門留言格式，對應 `data-model.md` 的 `ReviewRound.comment grammar` 與 `contracts/review-comments.md`。完工後提交並 push
