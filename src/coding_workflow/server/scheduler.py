@@ -331,7 +331,7 @@ ACK_STATUSES = {"Spec_Done", "Spec_Blocked"}
 def handle_pr_feedback(client: object, pr_number: int, *, spec_text: str = "") -> str:
     pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
     status = workflow_status(pr)
-    if status not in {"Spec_Done", "Spec_Blocked"}:
+    if status not in ACK_STATUSES:
         return spec_text
     comments = read_comments(client, source="pr", number=pr_number)
     human = [item for item in comments if item.get("kind") == "human"]
