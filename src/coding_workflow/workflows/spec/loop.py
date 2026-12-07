@@ -95,6 +95,39 @@ def substage_complete(record: dict) -> bool:
     return bool(record.get("commit") and record.get("comment") and record.get("completed_at") and record.get("kind"))
 
 
+def record_substage(
+    client: object,
+    *,
+    pr_number: int,
+    run_id: str,
+    kind: str,
+    summary: str,
+    commit: str,
+    next_step: str,
+) -> dict:
+    from coding_workflow.github.pulls import add_comment
+    from coding_workflow.review.comments import format_substage_comment
+    from coding_workflow.state import utc_now
+
+    comment = format_substage_comment(
+        run_id=run_id,
+        kind=kind,
+        summary=summary,
+        commit=commit,
+        next_step=next_step,
+    )
+    record = {
+        "kind": kind,
+        "commit": commit,
+        "comment": comment,
+        "completed_at": utc_now() if commit and comment else "",
+    }
+    if not substage_complete(record):
+        raise RuntimeError(f"substage {kind} incomplete: missing commit or comment")
+    add_comment(client, source="pr", number=pr_number, body=comment, kind="system_substage")
+    return record
+
+
 def run_review_rounds(verdicts: list[dict]) -> dict:
     used = 0
     last = {"approved": False, "blockers": ["no review"], "n": 0}

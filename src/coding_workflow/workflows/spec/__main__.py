@@ -10,7 +10,8 @@ from pathlib import Path
 from coding_workflow.config import load_workflow
 from coding_workflow.github.client import LiveGitHub
 from coding_workflow.github.issues import read_issue
-from coding_workflow.paths import docs_dir, ensure_run_dirs
+from coding_workflow.paths import docs_dir
+from coding_workflow.state import ensure_run_dirs
 from coding_workflow.review.comments import format_gate_comment, format_review_comment
 from coding_workflow.review.loop import judge_review
 from coding_workflow.github.pulls import add_comment, find_pr_for_issue
