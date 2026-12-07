@@ -99,6 +99,8 @@ def run_review_rounds(verdicts: list[dict]) -> dict:
     used = 0
     last = {"approved": False, "blockers": ["no review"], "n": 0}
     for index, verdict in enumerate(verdicts, start=1):
+        if index > 3:
+            return {"status": "blocked", "used": 3, "last": last}
         used = index
         last = judge_review(verdict, n=index)
         action = next_review_action(last, used=used)
@@ -109,3 +111,34 @@ def run_review_rounds(verdicts: list[dict]) -> dict:
     if used >= 3 and not last.get("approved"):
         return {"status": "blocked", "used": used, "last": last}
     return {"status": "passed" if last.get("approved") else "blocked", "used": used, "last": last}
+
+
+def run_review_fix_loop(
+    client: object,
+    *,
+    issue_id: int,
+    pr_number: int,
+    spec_path: Path,
+    review_fn,
+    fix_fn,
+    start_n: int = 1,
+) -> dict:
+    """Reread comments before review/fix. Stop on pass. Never open a 4th review."""
+    used = start_n - 1
+    last = {"approved": False, "blockers": ["no review"], "n": used}
+    checkpoint = "generated"
+    while used < 3:
+        collect_sources(client, issue_id=issue_id, pr_number=pr_number)
+        used += 1
+        last = judge_review(review_fn(spec_path.read_text(encoding="utf-8"), used), n=used)
+        action = next_review_action(last, used=used)
+        if action == "pass":
+            checkpoint = "reviewed"
+            return {"status": "passed", "used": used, "last": last, "checkpoint": checkpoint}
+        if action == "blocked" or used >= 3:
+            checkpoint = "reviewed"
+            return {"status": "blocked", "used": used, "last": last, "checkpoint": checkpoint}
+        collect_sources(client, issue_id=issue_id, pr_number=pr_number)
+        fix_fn(spec_path, last)
+        checkpoint = "fixed"
+    return {"status": "blocked", "used": used, "last": last, "checkpoint": checkpoint}
