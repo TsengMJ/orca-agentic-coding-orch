@@ -84,7 +84,7 @@ class HealthAndOnceTest(unittest.TestCase):
         from tests.fakes.github import FakeGitHub
 
         ticks = run_once(dispatcher, settings, heartbeats, github=FakeGitHub())
-        self.assertEqual(ticks["issue"]["reason"], "no-ready-issues")
+        self.assertEqual(ticks["issue"]["reason"], "recovered-and-claimed")
         self.assertEqual(ticks["issue"]["started"], 0)
         self.assertIn("issue", heartbeats.snapshot())
 
