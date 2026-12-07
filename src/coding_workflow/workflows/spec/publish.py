@@ -14,6 +14,11 @@ from coding_workflow.state import write_github_json, write_state
 from coding_workflow.paths import run_dir
 
 
+def recover_publish(client: object, issue_id: int, *, repo: str, root=None) -> dict:
+    """If an ongoing issue has no PR, open exactly one and move claimed -> published."""
+    return publish_for_issue(client, issue_id, repo=repo, root=root)
+
+
 def publish_for_issue(client: object, issue_id: int, *, repo: str, root=None) -> dict:
     issue = read_issue(client, issue_id)
     branch = branch_for_issue(issue)
