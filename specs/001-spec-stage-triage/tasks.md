@@ -180,33 +180,33 @@
 
 ### Tests for User Story 3
 
-- [ ] T090 [P] [US3] 撰寫失敗測試 `tests/spec/test_gate_table.py`：`InterventionGrade.auto_advance` 只在低介入、無未決問題、校驗通過時為真。完工後提交並 push
-- [ ] T091 [P] [US3] 撰寫失敗測試 `tests/server/test_gate_plan_running.py`：自動前進時控制面把 `PullRequest.workflow_status` 從 `Spec_Running` 改成 `Plan_Running`，保留 `Complexity_*`。完工後提交並 push
-- [ ] T092 [P] [US3] 撰寫失敗測試 `tests/server/test_gate_spec_done.py`：New Feature 以上或仍有 `InterventionGrade.open_questions` 時停在 `Spec_Done`，未 `Spec_Approved` 不得開始下一階段。完工後提交並 push
-- [ ] T093 [P] [US3] 撰寫失敗測試 `tests/server/test_gate_security.py`：Security 等級同樣只靠 `Spec_Approved` 放行。完工後提交並 push
-- [ ] T094 [P] [US3] 撰寫失敗測試 `tests/spec/test_gate_upgrade_blocks_auto.py`：閘門前若已上修，`InterventionGrade.auto_advance` 為假。完工後提交並 push
-- [ ] T095 [P] [US3] 撰寫失敗測試 `tests/server/test_blocked_and_reason.py`：失敗或 3 次未通過進入 `Spec_Blocked`，並留下原因與下一步。完工後提交並 push
-- [ ] T096 [P] [US3] 撰寫失敗測試 `tests/server/test_done_comment_ack.py`：`Spec_Done` 期間修改意見只寫 ack，不改規格，不改回 `Spec_Running`。完工後提交並 push
-- [ ] T097 [P] [US3] 撰寫失敗測試 `tests/server/test_blocked_comment_ack.py`：`Spec_Blocked` 期間只留言則維持受阻。完工後提交並 push
-- [ ] T098 [P] [US3] 撰寫失敗測試 `tests/server/test_approved_advances.py`：`Spec_Done` 或 `Spec_Blocked` 改成 `Spec_Approved` 後接受當前 Spec、不重跑，並寫 `PullRequest.spec_gate_record=human_override`。完工後提交並 push
-- [ ] T099 [P] [US3] 撰寫失敗測試 `tests/server/test_abort_stops.py`：`Spec_Running`、`Spec_Done`、`Spec_Blocked` 改成 `Abort` 後停止。完工後提交並 push
-- [ ] T100 [P] [US3] 撰寫失敗測試 `tests/server/test_gate_reread_abort.py`：寫閘門前若已是 `Abort`，不得再寫 `Plan_Running`。完工後提交並 push
-- [ ] T101 [P] [US3] 撰寫失敗測試 `tests/server/test_plan_not_migrated.py`：`plan` 未遷入時，閘門打開後 fail-closed，PR 停在 `Plan_Running` 或 `Spec_Approved`，不呼叫舊 Plan 入口。完工後提交並 push
-- [ ] T102 [P] [US3] 撰寫失敗測試 `tests/server/test_observable_gate.py`：協作面看得到規格位置、`InterventionGrade.level`、`PullRequest.complexity_label`、`InterventionGrade.open_questions`、已用 `ReviewRound.n`、等待或自動前進。完工後提交並 push
+- [X] T090 [P] [US3] 撰寫失敗測試 `tests/spec/test_gate_table.py`：`InterventionGrade.auto_advance` 只在低介入、無未決問題、校驗通過時為真。完工後提交並 push
+- [X] T091 [P] [US3] 撰寫失敗測試 `tests/server/test_gate_plan_running.py`：自動前進時控制面把 `PullRequest.workflow_status` 從 `Spec_Running` 改成 `Plan_Running`，保留 `Complexity_*`。完工後提交並 push
+- [X] T092 [P] [US3] 撰寫失敗測試 `tests/server/test_gate_spec_done.py`：New Feature 以上或仍有 `InterventionGrade.open_questions` 時停在 `Spec_Done`，未 `Spec_Approved` 不得開始下一階段。完工後提交並 push
+- [X] T093 [P] [US3] 撰寫失敗測試 `tests/server/test_gate_security.py`：Security 等級同樣只靠 `Spec_Approved` 放行。完工後提交並 push
+- [X] T094 [P] [US3] 撰寫失敗測試 `tests/spec/test_gate_upgrade_blocks_auto.py`：閘門前若已上修，`InterventionGrade.auto_advance` 為假。完工後提交並 push
+- [X] T095 [P] [US3] 撰寫失敗測試 `tests/server/test_blocked_and_reason.py`：失敗或 3 次未通過進入 `Spec_Blocked`，並留下原因與下一步。完工後提交並 push
+- [X] T096 [P] [US3] 撰寫失敗測試 `tests/server/test_done_comment_ack.py`：`Spec_Done` 期間修改意見只寫 ack，不改規格，不改回 `Spec_Running`。完工後提交並 push
+- [X] T097 [P] [US3] 撰寫失敗測試 `tests/server/test_blocked_comment_ack.py`：`Spec_Blocked` 期間只留言則維持受阻。完工後提交並 push
+- [X] T098 [P] [US3] 撰寫失敗測試 `tests/server/test_approved_advances.py`：`Spec_Done` 或 `Spec_Blocked` 改成 `Spec_Approved` 後接受當前 Spec、不重跑，並寫 `PullRequest.spec_gate_record=human_override`。完工後提交並 push
+- [X] T099 [P] [US3] 撰寫失敗測試 `tests/server/test_abort_stops.py`：`Spec_Running`、`Spec_Done`、`Spec_Blocked` 改成 `Abort` 後停止。完工後提交並 push
+- [X] T100 [P] [US3] 撰寫失敗測試 `tests/server/test_gate_reread_abort.py`：寫閘門前若已是 `Abort`，不得再寫 `Plan_Running`。完工後提交並 push
+- [X] T101 [P] [US3] 撰寫失敗測試 `tests/server/test_plan_not_migrated.py`：`plan` 未遷入時，閘門打開後 fail-closed，PR 停在 `Plan_Running` 或 `Spec_Approved`，不呼叫舊 Plan 入口。完工後提交並 push
+- [X] T102 [P] [US3] 撰寫失敗測試 `tests/server/test_observable_gate.py`：協作面看得到規格位置、`InterventionGrade.level`、`PullRequest.complexity_label`、`InterventionGrade.open_questions`、已用 `ReviewRound.n`、等待或自動前進。完工後提交並 push
 
 ### Implementation for User Story 3
 
-- [ ] T103 [US3] 在 `src/coding_workflow/workflows/spec/gate.py` 實作純函式閘門表，計算 `data-model.md` 的 `InterventionGrade.auto_advance` 與結論 `auto_advance` | `wait_human` | `blocked`。完工後提交並 push
-- [ ] T104 [US3] 在 `src/coding_workflow/workflows/spec/loop.py` 於閘門前重讀 `data-model.md` 的 `PullRequest.complexity_label`、`InterventionGrade.open_questions`、`PullRequest.workflow_status`。完工後提交並 push
-- [ ] T105 [US3] 在 `src/coding_workflow/workflows/spec/loop.py` 寫入 `Spec_Done` 或 `Spec_Blocked`，並設 `data-model.md` 的 `WorkflowRun.checkpoint` 為 `waiting_human` 或 `blocked`。`spec` 不得寫 `Plan_*`。完工後提交並 push
-- [ ] T106 [US3] 在 `src/coding_workflow/server/scheduler.py` 於 `auto_advance` 時寫 `Plan_Running`，保留 `data-model.md` 的 `PullRequest.complexity_label`，設 `WorkflowRun.checkpoint=advanced`。完工後提交並 push
-- [ ] T107 [US3] 在 `src/coding_workflow/review/comments.py` 寫入閘門紀錄：`review_passed` | `human_override` | `blocked`，對應 `data-model.md` 的 `PullRequest.spec_gate_record`。完工後提交並 push
-- [ ] T108 [US3] 在 `src/coding_workflow/server/scheduler.py` 讀取人類 `Spec_Approved`：不重跑 Spec，寫 `data-model.md` 的 `PullRequest.spec_gate_record=human_override` 或沿用通過紀錄，再嘗試分發下一階段。完工後提交並 push
-- [ ] T109 [US3] 在 `src/coding_workflow/server/scheduler.py` 讀取 `Abort`：設 `data-model.md` 的 `WorkflowRun.checkpoint=aborted`，不進入下一階段。完工後提交並 push
-- [ ] T110 [US3] 在 `src/coding_workflow/server/scheduler.py` 處理 `Spec_Done`／`Spec_Blocked` 期間人類留言：寫 ack，不改 `data-model.md` 的 `SpecDocument.path` 內容，不改回 `Spec_Running`。完工後提交並 push
-- [ ] T111 [US3] 在 `src/coding_workflow/server/dispatcher.py` 於 `plan` 未遷移時 fail-closed，並留下可觀察說明。完工後提交並 push
-- [ ] T112 [US3] 在 `src/coding_workflow/github/pulls.py` 於失敗、衝突、無法判斷下一步時寫 `data-model.md` 的 `PullRequest.workflow_status=Spec_Blocked` 與下一步說明。完工後提交並 push
-- [ ] T113 [US3] 跑 `uv run pytest tests/spec/test_gate_table.py tests/server -q`，確認 US3 測試通過。完工後提交並 push
+- [X] T103 [US3] 在 `src/coding_workflow/workflows/spec/gate.py` 實作純函式閘門表，計算 `data-model.md` 的 `InterventionGrade.auto_advance` 與結論 `auto_advance` | `wait_human` | `blocked`。完工後提交並 push
+- [X] T104 [US3] 在 `src/coding_workflow/workflows/spec/loop.py` 於閘門前重讀 `data-model.md` 的 `PullRequest.complexity_label`、`InterventionGrade.open_questions`、`PullRequest.workflow_status`。完工後提交並 push
+- [X] T105 [US3] 在 `src/coding_workflow/workflows/spec/loop.py` 寫入 `Spec_Done` 或 `Spec_Blocked`，並設 `data-model.md` 的 `WorkflowRun.checkpoint` 為 `waiting_human` 或 `blocked`。`spec` 不得寫 `Plan_*`。完工後提交並 push
+- [X] T106 [US3] 在 `src/coding_workflow/server/scheduler.py` 於 `auto_advance` 時寫 `Plan_Running`，保留 `data-model.md` 的 `PullRequest.complexity_label`，設 `WorkflowRun.checkpoint=advanced`。完工後提交並 push
+- [X] T107 [US3] 在 `src/coding_workflow/review/comments.py` 寫入閘門紀錄：`review_passed` | `human_override` | `blocked`，對應 `data-model.md` 的 `PullRequest.spec_gate_record`。完工後提交並 push
+- [X] T108 [US3] 在 `src/coding_workflow/server/scheduler.py` 讀取人類 `Spec_Approved`：不重跑 Spec，寫 `data-model.md` 的 `PullRequest.spec_gate_record=human_override` 或沿用通過紀錄，再嘗試分發下一階段。完工後提交並 push
+- [X] T109 [US3] 在 `src/coding_workflow/server/scheduler.py` 讀取 `Abort`：設 `data-model.md` 的 `WorkflowRun.checkpoint=aborted`，不進入下一階段。完工後提交並 push
+- [X] T110 [US3] 在 `src/coding_workflow/server/scheduler.py` 處理 `Spec_Done`／`Spec_Blocked` 期間人類留言：寫 ack，不改 `data-model.md` 的 `SpecDocument.path` 內容，不改回 `Spec_Running`。完工後提交並 push
+- [X] T111 [US3] 在 `src/coding_workflow/server/dispatcher.py` 於 `plan` 未遷移時 fail-closed，並留下可觀察說明。完工後提交並 push
+- [X] T112 [US3] 在 `src/coding_workflow/github/pulls.py` 於失敗、衝突、無法判斷下一步時寫 `data-model.md` 的 `PullRequest.workflow_status=Spec_Blocked` 與下一步說明。完工後提交並 push
+- [X] T113 [US3] 跑 `uv run pytest tests/spec/test_gate_table.py tests/server -q`，確認 US3 測試通過。完工後提交並 push
 
 **Checkpoint**: 低介入自動前進到 `Plan_Running`；需確認項停在 `Spec_Done`；放行與中止只由新控制面讀取
 
