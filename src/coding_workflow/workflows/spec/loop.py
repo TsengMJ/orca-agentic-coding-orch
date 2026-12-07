@@ -35,6 +35,26 @@ def generate_from_sources(client: object, *, issue_id: int, pr_number: int, path
     return generate_spec(path, issue=sources["issue"], pr_comments=sources["pr_comments"])
 
 
+def fold_sources_into_spec(path: Path, sources: dict) -> str:
+    """Put newly reread human comments into the current spec before the next round."""
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    comments = list((sources.get("issue") or {}).get("comments") or []) + list(sources.get("pr_comments") or [])
+    extras = []
+    for item in comments:
+        body = str(item.get("body") or "").strip()
+        kind = item.get("kind", "human")
+        if not body or body in text:
+            continue
+        if kind not in {"human", None} and item.get("author") == "coding-workflow":
+            continue
+        extras.append(body)
+    if extras:
+        text = text.rstrip() + "\n\n## 補充留言\n" + "\n".join(f"- {item}" for item in extras) + "\n"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return text
+
+
 def generate_spec(path: Path, *, issue: dict, pr_comments: list[dict]) -> str:
     comments = list(issue.get("comments") or []) + list(pr_comments)
     human = [item for item in comments if item.get("kind", "human") == "human" or item.get("author") != "coding-workflow"]
@@ -231,7 +251,8 @@ def run_review_fix_loop(
     last = {"approved": False, "blockers": ["no review"], "n": used}
     checkpoint = "generated"
     while used < 3:
-        collect_sources(client, issue_id=issue_id, pr_number=pr_number)
+        sources = collect_sources(client, issue_id=issue_id, pr_number=pr_number)
+        fold_sources_into_spec(spec_path, sources)
         used += 1
         last = judge_review(review_fn(spec_path.read_text(encoding="utf-8"), used), n=used)
         action = next_review_action(last, used=used)
@@ -241,7 +262,8 @@ def run_review_fix_loop(
         if action == "blocked" or used >= 3:
             checkpoint = "reviewed"
             return {"status": "blocked", "used": used, "last": last, "checkpoint": checkpoint}
-        collect_sources(client, issue_id=issue_id, pr_number=pr_number)
+        sources = collect_sources(client, issue_id=issue_id, pr_number=pr_number)
+        fold_sources_into_spec(spec_path, sources)
         fix_fn(spec_path, last)
         checkpoint = "fixed"
     return {"status": "blocked", "used": used, "last": last, "checkpoint": checkpoint}

@@ -57,6 +57,9 @@ def publish_for_issue(client: object, issue_id: int, *, repo: str, root=None) ->
         pr=int(pr["number"]),
         branch=branch,
         run_id=new_id,
+        issue_labels=list(issue.get("labels") or []),
+        issue_title=str(issue.get("title") or ""),
+        issue_body=str(issue.get("body") or ""),
     )
     write_state(
         cache_dir,

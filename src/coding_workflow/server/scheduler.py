@@ -96,14 +96,22 @@ def list_ongoing_issues(client: object) -> list[dict]:
     return [issue for issue in list_open_issues(client) if is_claimed(list(issue.get("labels") or []))]
 
 
-def recover_half_claims(client: object) -> list[dict]:
-    """Find open issues whose Ready label is gone but ongoing was never written."""
+def recover_half_claims(client: object, *, repo: str = "") -> list[dict]:
+    """Recover only issues that already have a local claim checkpoint.
+
+    An unlabeled backlog Issue is not a half-claim and must not start Spec.
+    """
     recovered: list[dict] = []
     for issue in list_open_issues(client):
         labels = list(issue.get("labels") or [])
         if "Ready" in labels or "ongoing" in labels:
             continue
-        recovered.append(claim_issue(client, int(issue["id"])))
+        issue_id = int(issue["id"])
+        local = run_dir(issue_run_id(repo, issue_id)) if repo else None
+        cache = load_github_json(local) if local is not None else {}
+        if not cache and (local is None or not local.exists()):
+            continue
+        recovered.append(claim_issue(client, issue_id))
     return recovered
 
 
@@ -156,6 +164,7 @@ def recover_ongoing(
             cache = load_github_json(run_dir(issue_run_id(repo, issue_id)))
         matches = matching_prs(client, issue_id, include_closed=True)
         open_matches = [pr for pr in matches if pr.get("state") == "open"]
+        closed_matches = [pr for pr in matches if pr.get("state") != "open"]
         if len(open_matches) > 1:
             for pr in open_matches:
                 _block_pr(client, int(pr["number"]), "兩張進行中 PR 都指向同一 Issue")
@@ -173,6 +182,21 @@ def recover_ongoing(
                 results.append({"issue_id": issue_id, "action": "blocked", "reason": "closed-pr"})
                 continue
             pr = stored
+        if pr is None and closed_matches:
+            closed = closed_matches[0]
+            _block_pr(client, int(closed["number"]), "對應 PR 已關閉")
+            results.append({"issue_id": issue_id, "action": "blocked", "reason": "closed-pr"})
+            continue
+        issue_labels = list(issue.get("labels") or [])
+        conflict = [
+            name
+            for name in issue_labels
+            if name.startswith("Spec_") or name.startswith("Complexity_") or name == "Abort"
+        ]
+        if pr is not None and conflict:
+            _block_pr(client, int(pr["number"]), "Issue 在 PR 開出後又出現工作流或複雜度標籤")
+            results.append({"issue_id": issue_id, "action": "blocked", "reason": "issue-label-conflict"})
+            continue
         if pr is None:
             published = recover_publish(client, issue_id, repo=repo)
             pr = published["pr"]
@@ -257,7 +281,7 @@ def issue_tick(
         return {**base, "reason": "github-unavailable"}
     if not ensure_ok:
         return {**base, "reason": "label-ensure-failed"}
-    recover_half_claims(client)
+    recover_half_claims(client, repo=settings.github_repo)
     # Recovery of ongoing work always runs before a new Ready claim.
     recovered = recover_ongoing(
         client,
@@ -340,9 +364,16 @@ def handle_pr_feedback(client: object, pr_number: int, *, spec_text: str = "") -
     if status not in ACK_STATUSES:
         return spec_text
     comments = read_comments(client, source="pr", number=pr_number)
-    human = [item for item in comments if item.get("kind") == "human"]
-    acked = any("Spec 回饋已記錄" in str(item.get("body") or "") for item in comments)
-    if human and not acked:
+    last_ack = -1
+    human_after_ack = False
+    for index, item in enumerate(comments):
+        body = str(item.get("body") or "")
+        if "Spec 回饋已記錄" in body:
+            last_ack = index
+            human_after_ack = False
+        elif item.get("kind") == "human" and index > last_ack:
+            human_after_ack = True
+    if human_after_ack:
         add_comment(client, source="pr", number=pr_number, body=format_ack_comment(), kind="system_ack")
     # Spec text is returned unchanged. Status stays Spec_Done or Spec_Blocked.
     return spec_text
@@ -357,23 +388,35 @@ def mark_aborted(pr_number: int) -> None:
 def handle_human_gate(client: object, pr_number: int, *, dispatcher: Dispatcher | None = None) -> dict:
     pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
     labels = list(pr.get("labels") or [])
+    comments = read_comments(client, source="pr", number=pr_number)
+    bodies = [str(item.get("body") or "") for item in comments]
     if "Abort" in labels:
         mark_aborted(pr_number)
+        if not any("Spec 已中止" in body for body in bodies):
+            add_comment(
+                client,
+                source="pr",
+                number=pr_number,
+                body="## Spec 已中止\n**結果：** Abort\n**下一步：** 停止，不進入下一階段\n",
+                kind="system_substage",
+            )
         return {"action": "abort", "advance": False, "rerun_spec": False}
     if "Spec_Approved" in labels:
         # Human approval accepts the current Spec. Do not rerun the stage.
-        write_gate_record(client, pr_number, "human_override")
+        if not any("human_override" in body for body in bodies):
+            write_gate_record(client, pr_number, "human_override")
         if dispatcher is not None and not is_migrated("plan"):
             try:
                 dispatcher.dispatch("plan", f"pr-{pr_number}", log=run_dir(f"pr-{pr_number}") / "plan.log")
             except Exception as exc:  # noqa: BLE001
-                add_comment(
-                    client,
-                    source="pr",
-                    number=pr_number,
-                    body=f"## Plan 尚未遷入\n**結果：** {exc}\n**下一步：** 等待 plan 工作流遷入新控制面\n",
-                    kind="system_substage",
-                )
+                if not any("Plan 尚未遷入" in body for body in bodies):
+                    add_comment(
+                        client,
+                        source="pr",
+                        number=pr_number,
+                        body=f"## Plan 尚未遷入\n**結果：** {exc}\n**下一步：** 等待 plan 工作流遷入新控制面\n",
+                        kind="system_substage",
+                    )
         return {"action": "accept", "advance": True, "rerun_spec": False}
     return {"action": "wait", "advance": False, "rerun_spec": False}
 

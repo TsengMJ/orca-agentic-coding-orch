@@ -15,6 +15,7 @@ from coding_workflow.server.scheduler import (
     handle_human_gate,
     handle_pr_feedback,
     issue_tick,
+    persist_claim,
     pr_tick,
     recover_half_claims,
     recover_ongoing,
@@ -190,8 +191,9 @@ class QuickstartScenesTest(unittest.TestCase):
 
     def test_scene_6_conflict_half_claim_and_abort(self) -> None:
         gh = FakeGitHub()
-        gh.add_issue(5, title="half", labels=["bug"])
-        recover_half_claims(gh)
+        issue = gh.add_issue(5, title="half", labels=["bug"])
+        persist_claim("TsengMJ/agentic_wallet", issue)
+        recover_half_claims(gh, repo="TsengMJ/agentic_wallet")
         self.assertIn("ongoing", gh.get_issue(5)["labels"])
         gh.add_pr(8, issue_id=5, body="Refs #5", labels=["Abort", "Complexity_BugFix"])
         apply_gate_labels(gh, 8, conclusion="auto_advance")

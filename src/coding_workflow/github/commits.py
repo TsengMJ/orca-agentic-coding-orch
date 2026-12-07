@@ -15,6 +15,17 @@ def product_checkout(repo: str, root: Path | None = None) -> Path:
     return (root or ROOT) / "aac" / ".product" / slug
 
 
+def ensure_product_checkout(repo: str, root: Path | None = None) -> Path:
+    checkout = product_checkout(repo, root)
+    if (checkout / ".git").exists() or (checkout / ".git").is_file():
+        return checkout
+    checkout.parent.mkdir(parents=True, exist_ok=True)
+    _git(checkout.parent, ["clone", f"git@github.com:{repo}.git", checkout.name])
+    if not (checkout / ".git").exists() and not (checkout / ".git").is_file():
+        raise RuntimeError(f"product checkout missing: {checkout}")
+    return checkout
+
+
 def commit_spec(
     *,
     repo: str,
@@ -24,8 +35,9 @@ def commit_spec(
     message: str,
     root: Path | None = None,
     product_root: Path | None = None,
+    push: bool = True,
 ) -> str:
-    checkout = product_root or product_checkout(repo, root)
+    checkout = product_root or ensure_product_checkout(repo, root)
     if not (checkout / ".git").exists() and not (checkout / ".git").is_file():
         raise RuntimeError(f"product checkout missing: {checkout}")
     dest = checkout / "aac" / "docs" / run_id / "spec.md"
@@ -40,6 +52,8 @@ def commit_spec(
     sha = _git(checkout, ["rev-parse", "HEAD"]).strip()
     if not sha:
         raise RuntimeError("spec commit produced no sha")
+    if push:
+        _git(checkout, ["push", "origin", f"HEAD:{branch}"])
     return sha
 
 

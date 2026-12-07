@@ -15,8 +15,9 @@ from coding_workflow.github.pulls import add_comment, find_pr_for_issue
 from coding_workflow.paths import docs_dir
 from coding_workflow.review.comments import format_gate_comment, format_review_comment
 from coding_workflow.slots import resolve_slot
-from coding_workflow.state import ensure_run_dirs
-from coding_workflow.workflows.spec.classify import apply_grade, classify_issue
+from coding_workflow.github.issues import read_issue
+from coding_workflow.state import ensure_run_dirs, load_github_json
+from coding_workflow.workflows.spec.classify import LABELS, apply_grade, classify_issue, upgrade_grade
 from coding_workflow.workflows.spec.gate import decide_gate
 from coding_workflow.workflows.spec.loop import (
     generate_from_sources,
@@ -132,15 +133,24 @@ def run_spec(
     workflow = cfg or load_workflow()
     repo = str((workflow.get("github") or {}).get("repo") or "")
     client = github or LiveGitHub(repo)
-    if not models_are_distinct(workflow):
-        reject_same_models(client, issue_id)
-        raise SystemExit("spec generate and review models must differ")
+    issue_before = read_issue(client, issue_id)
     owner = resolve_slot(workflow, "A", stage="spec")["model"]
     reviewer = resolve_slot(workflow, "B", stage="spec")["model"]
     published = publish_for_issue(client, issue_id, repo=repo)
     pr_number = int(published["pr"]["number"])
     branch = str(published["branch"])
     run_id = published["run_id"]
+    if not models_are_distinct(workflow):
+        reject_same_models(client, issue_id)
+        from coding_workflow.github.pulls import block_pull
+
+        block_pull(
+            client,
+            pr_number,
+            reason="生成與校驗模型相同，本次 Spec 拒絕開工",
+            next_step="改成不同模型後再以 Spec_Approved 放行，或 Abort",
+        )
+        raise SystemExit("spec generate and review models must differ")
     try:
         return _run_spec_after_publish(
             client=client,
@@ -154,6 +164,7 @@ def run_spec(
             reviewer=reviewer,
             review_fixture=review_fixture,
             commit_fn=commit_fn,
+            issue_before=issue_before,
         )
     except Exception as exc:  # noqa: BLE001
         from coding_workflow.github.pulls import block_pull
@@ -182,6 +193,7 @@ def _run_spec_after_publish(
     reviewer: str,
     review_fixture: dict | None,
     commit_fn,
+    issue_before: dict,
 ) -> dict:
     ensure_run_dirs(run_id)
     publish_commit = _commit_or_fail(
@@ -206,10 +218,36 @@ def _run_spec_after_publish(
     from coding_workflow.workflows.spec.loop import collect_sources
 
     sources = collect_sources(client, issue_id=issue_id, pr_number=pr_number)
-    grade = classify_issue(sources["issue"])
+    from coding_workflow.paths import run_dir as _run_dir
+
+    cache = load_github_json(_run_dir(run_id))
+    classify_issue_input = dict(issue_before)
+    if cache.get("issue_labels"):
+        classify_issue_input["labels"] = list(cache.get("issue_labels") or [])
+    if cache.get("issue_title"):
+        classify_issue_input["title"] = cache.get("issue_title")
+    if cache.get("issue_body") is not None:
+        classify_issue_input["body"] = cache.get("issue_body")
+    classify_issue_input["comments"] = list(sources["issue"].get("comments") or issue_before.get("comments") or [])
+    grade = classify_issue(classify_issue_input)
+    existing_complexity = [
+        name for name in client.get_pull(pr_number).get("labels") or [] if str(name).startswith("Complexity_")  # type: ignore[attr-defined]
+    ]
+    if len(existing_complexity) == 1:
+        kept = existing_complexity[0]
+        grade = {
+            **grade,
+            "label": kept,
+            "level": {label: level for level, label in LABELS.items()}.get(kept, grade["level"]),
+        }
     apply_grade(client, pr_number, grade, run_id=run_id)
     spec_path = docs_dir(run_id) / "spec.md"
-    generate_from_sources(client, issue_id=issue_id, pr_number=pr_number, path=spec_path)
+    if spec_path.is_file():
+        from coding_workflow.workflows.spec.loop import fold_sources_into_spec
+
+        fold_sources_into_spec(spec_path, sources)
+    else:
+        generate_from_sources(client, issue_id=issue_id, pr_number=pr_number, path=spec_path)
     if not skip_agents():
         prompt = (
             "請依 Issue 與留言用繁體中文寫規格，必須含目標、範圍、驗收、失敗與邊界、未決問題。\n"
@@ -227,6 +265,18 @@ def _run_spec_after_publish(
         commit_fn=commit_fn,
     )
     mark_generated(run_id, spec_path, gen_commit)
+    evidence = classify_issue(
+        {
+            **classify_issue_input,
+            "body": spec_path.read_text(encoding="utf-8"),
+            "comments": list(classify_issue_input.get("comments") or []),
+        }
+    )
+    if evidence["level"] in {"Architecture", "Security"}:
+        upgraded = upgrade_grade(grade, evidence["level"])
+        if upgraded["level"] != grade["level"]:
+            grade = upgraded
+            apply_grade(client, pr_number, grade, run_id=run_id)
     record_substage(
         client,
         pr_number=pr_number,
@@ -281,11 +331,18 @@ def _run_spec_after_publish(
 
     rounds = parse_review_rounds(existing)
     used = used_review_rounds(existing) if existing else 0
+    from coding_workflow.state import load_state
+    from coding_workflow.paths import run_dir
+
+    checkpoint = str(load_state(run_dir(run_id)).get("checkpoint") or "")
     if rounds and rounds[-1].get("approved"):
         looped = {"status": "passed", "used": used, "last": rounds[-1], "checkpoint": "reviewed"}
     elif used >= 3:
         looped = {"status": "blocked", "used": 3, "last": rounds[-1] if rounds else {}, "checkpoint": "reviewed"}
     else:
+        if rounds and not rounds[-1].get("approved") and checkpoint != "fixed":
+            last = {"approved": False, "blockers": ["延續未通過的校驗"], "n": used}
+            fix_fn(spec_path, last)
         looped = run_review_fix_loop(
             client,
             issue_id=issue_id,
