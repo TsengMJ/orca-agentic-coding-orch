@@ -77,7 +77,7 @@
 - [X] T031 在 `src/coding_workflow/github/pulls.py` 實作立刻開或沿用草稿 PR：寫入 `data-model.md` 的 `PullRequest.draft`、`PullRequest.body`、`PullRequest.state`。同一 Issue 不得再開第二張。完工後提交並 push
 - [X] T032 在 `src/coding_workflow/github/pulls.py` 實作 PR 標 `data-model.md` 的 `PullRequest.workflow_status=Spec_Running`。完工後提交並 push
 - [X] T033 在 `src/coding_workflow/github/pulls.py` 實作讀寫 `data-model.md` 的 `Comment.source`、`Comment.author`、`Comment.body`、`Comment.created_at`、`Comment.kind`。寫入失敗則該次進度未完成。完工後提交並 push
-- [ ] T034 在 `src/coding_workflow/github/pulls.py` 實作把開 PR 前的系統留言摘要補到 PR 的 `data-model.md` `PullRequest.comments`。完工後提交並 push
+- [X] T034 在 `src/coding_workflow/github/pulls.py` 實作把開 PR 前的系統留言摘要補到 PR 的 `data-model.md` `PullRequest.comments`。完工後提交並 push
 - [ ] T035 在 `src/coding_workflow/state.py` 寫入與讀取 `data-model.md` 的 `WorkflowRun.github.json` 快取欄位。衝突時以平台為準。完工後提交並 push
 - [ ] T036 在 `src/coding_workflow/paths.py` 實作 `data-model.md` 的 `WorkflowRun.run_id` 改掛 `aac/docs/` 與 `aac/.run/`；目標已存在不得覆寫。完工後提交並 push
 - [ ] T037 在 `src/coding_workflow/jobs.py` 增加 run_id 重綁，讓改掛後工作登錄不再指向舊 id。完工後提交並 push

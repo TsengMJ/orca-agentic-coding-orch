@@ -124,6 +124,23 @@ def add_comment(
     raise RuntimeError(f"comment write failed: {last_error}")
 
 
+def copy_pre_pr_comments(client: object, *, issue_id: int, pr_number: int) -> None:
+    comments = read_comments(client, source="issue", number=issue_id)
+    system = [item for item in comments if item["kind"] != "human"]
+    if not system:
+        return
+    lines = ["## 開 PR 前系統留言摘要"]
+    for item in system:
+        lines.append(f"- {item['body']}")
+    add_comment(
+        client,
+        source="pr",
+        number=pr_number,
+        body="\n".join(lines),
+        kind="system_substage",
+    )
+
+
 def workflow_status(pr: dict, catalog=None) -> str | None:
     current = catalog or load_catalog()
     found = [name for name in pr.get("labels") or [] if name in current.exclusive_status]
