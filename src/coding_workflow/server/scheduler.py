@@ -325,6 +325,9 @@ def apply_gate_labels(
     return list(client.get_pull(pr_number)["labels"])  # type: ignore[attr-defined]
 
 
+ACK_STATUSES = {"Spec_Done", "Spec_Blocked"}
+
+
 def handle_pr_feedback(client: object, pr_number: int, *, spec_text: str = "") -> str:
     pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
     status = workflow_status(pr)
@@ -339,14 +342,17 @@ def handle_pr_feedback(client: object, pr_number: int, *, spec_text: str = "") -
     return spec_text
 
 
+def mark_aborted(pr_number: int) -> None:
+    cache = run_dir(f"pr-{pr_number}")
+    cache.mkdir(parents=True, exist_ok=True)
+    write_state(cache, checkpoint="aborted")
+
+
 def handle_human_gate(client: object, pr_number: int, *, dispatcher: Dispatcher | None = None) -> dict:
     pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
     labels = list(pr.get("labels") or [])
     if "Abort" in labels:
-        # Abort stops the run. Do not enter the next stage.
-        cache = run_dir(f"pr-{pr_number}")
-        cache.mkdir(parents=True, exist_ok=True)
-        write_state(cache, checkpoint="aborted")
+        mark_aborted(pr_number)
         return {"action": "abort", "advance": False, "rerun_spec": False}
     if "Spec_Approved" in labels:
         # Human approval accepts the current Spec. Do not rerun the stage.
