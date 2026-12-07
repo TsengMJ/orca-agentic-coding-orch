@@ -130,7 +130,7 @@
 - [X] T066 [US1] 在 `src/coding_workflow/slots.py` 與 `src/coding_workflow/workflows/spec/__main__.py` 檢查 `stage_models.spec` 兩側模型不同；相同則拒絕開工並留言。完工後提交並 push
 - [X] T067 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 為 `data-model.md` 的 `SubstageRecord.kind`、`SubstageRecord.commit`、`SubstageRecord.comment`、`SubstageRecord.completed_at` 留下提交與繁中留言；缺一項不得進入下一步。完工後提交並 push
 - [X] T068 [US1] 在 `src/coding_workflow/workflows/spec/__main__.py` 接上 publish → classify → generate → review／fix，並輸出閘門結論 `auto_advance` | `wait_human` | `blocked`。完工後提交並 push
-- [ ] T069 [US1] 跑 `uv run pytest tests/spec tests/review tests/server/test_issue_poll_claim.py -q`，確認 US1 測試通過。完工後提交並 push
+- [X] T069 [US1] 跑 `uv run pytest tests/spec tests/review tests/server/test_issue_poll_claim.py -q`，確認 US1 測試通過。完工後提交並 push
 
 **Checkpoint**: US1 可獨立跑完：Ready → ongoing → 立刻 PR → 繁中規格 → 複雜度標籤 → 校驗迴圈結束
 
@@ -144,15 +144,15 @@
 
 ### Tests for User Story 2
 
-- [ ] T070 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_no_pr.py`：`ongoing` 且無 PR 時先補開恰好一張，不重打回 Ready。完工後提交並 push
-- [ ] T071 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_existing_pr.py`：已有 PR 則沿用，依 `Refs #N` 或 `WorkflowRun.pr_number` 對應，不開第二張。完工後提交並 push
-- [ ] T072 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_terminal_labels.py`：`Spec_Done`、`Spec_Approved`、`Spec_Blocked`、`Plan_Running`、`Abort` 不得再派 Spec。完工後提交並 push
-- [ ] T073 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_mismatch.py`：Issue 與 PR 對不上、PR 已關閉、或兩張 PR 都指向同一 Issue 時，標 `Spec_Blocked`。完工後提交並 push
-- [ ] T074 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_review_budget.py`：已有第 1 次未通過留言時，下一動是第 2 次校驗；無法解析的校驗留言不得把次數當 0。完工後提交並 push
-- [ ] T075 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_complexity.py`：恢復時沿用既有 `PullRequest.complexity_label`。完工後提交並 push
-- [ ] T076 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_live_pid.py`：脫離行程仍存活則只 attach，不重派。完工後提交並 push
-- [ ] T077 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_half_claim.py`：`Ready` 已摘、`ongoing` 未加上的開放 Issue 必須能被找回。完工後提交並 push
-- [ ] T078 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_before_claim.py`：同一巡檢先恢復 `ongoing`，再領新 `Ready`。完工後提交並 push
+- [X] T070 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_no_pr.py`：`ongoing` 且無 PR 時先補開恰好一張，不重打回 Ready。完工後提交並 push
+- [X] T071 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_existing_pr.py`：已有 PR 則沿用，依 `Refs #N` 或 `WorkflowRun.pr_number` 對應，不開第二張。完工後提交並 push
+- [X] T072 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_terminal_labels.py`：`Spec_Done`、`Spec_Approved`、`Spec_Blocked`、`Plan_Running`、`Abort` 不得再派 Spec。完工後提交並 push
+- [X] T073 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_mismatch.py`：Issue 與 PR 對不上、PR 已關閉、或兩張 PR 都指向同一 Issue 時，標 `Spec_Blocked`。完工後提交並 push
+- [X] T074 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_review_budget.py`：已有第 1 次未通過留言時，下一動是第 2 次校驗；無法解析的校驗留言不得把次數當 0。完工後提交並 push
+- [X] T075 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_complexity.py`：恢復時沿用既有 `PullRequest.complexity_label`。完工後提交並 push
+- [X] T076 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_live_pid.py`：脫離行程仍存活則只 attach，不重派。完工後提交並 push
+- [X] T077 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_half_claim.py`：`Ready` 已摘、`ongoing` 未加上的開放 Issue 必須能被找回。完工後提交並 push
+- [X] T078 [P] [US2] 撰寫失敗測試 `tests/server/test_recover_before_claim.py`：同一巡檢先恢復 `ongoing`，再領新 `Ready`。完工後提交並 push
 
 ### Implementation for User Story 2
 

@@ -1,6 +1,6 @@
 """Cron loops for the coding workflow server.
 
-GitHub intake and stage dispatch stay idle until each workflow is migrated.
+GitHub intake recovers ongoing work first, then claims Ready issues.
 Heartbeats still tick so health can show the control plane is alive.
 """
 
@@ -11,11 +11,23 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from coding_workflow.github.issues import claim_issue, is_ready, list_open_issues, read_issue
-from coding_workflow.paths import issue_run_id, run_dir
+from coding_workflow.github.issues import claim_issue, is_claimed, is_ready, list_open_issues, read_issue
+from coding_workflow.github.labels import load_catalog
+from coding_workflow.github.pulls import matching_prs, set_workflow_status, workflow_status
+from coding_workflow.jobs import JobRegistry
+from coding_workflow.paths import issue_run_id, pr_run_id, run_dir
 from coding_workflow.server.dispatcher import Dispatcher
 from coding_workflow.server.settings import ServerSettings
-from coding_workflow.state import ensure_run_dirs, write_github_json, write_state
+from coding_workflow.state import ensure_run_dirs, load_github_json, write_github_json, write_state
+from coding_workflow.workflows.spec.publish import recover_publish
+
+TERMINAL_STATUSES = {
+    "Spec_Done",
+    "Spec_Approved",
+    "Spec_Blocked",
+    "Plan_Running",
+    "Abort",
+}
 
 
 @dataclass
@@ -71,6 +83,125 @@ def persist_claim(repo: str, issue: dict) -> str:
     return run_id
 
 
+def list_ongoing_issues(client: object) -> list[dict]:
+    return [issue for issue in list_open_issues(client) if is_claimed(list(issue.get("labels") or []))]
+
+
+def recover_half_claims(client: object) -> list[dict]:
+    recovered: list[dict] = []
+    for issue in list_open_issues(client):
+        labels = list(issue.get("labels") or [])
+        if "Ready" in labels or "ongoing" in labels:
+            continue
+        recovered.append(claim_issue(client, int(issue["id"])))
+    return recovered
+
+
+def _block_pr(client: object, number: int, reason: str) -> None:
+    try:
+        set_workflow_status(client, number, "Spec_Blocked")
+    except Exception:
+        client.set_pull_labels(number, ["Spec_Blocked"])  # type: ignore[attr-defined]
+    add = getattr(client, "add_pull_comment", None)
+    if callable(add):
+        add(number, f"## Spec 進度衝突\n**結果：** {reason}\n**下一步：** 人工確認對應關係後再決定是否放行\n", kind="system_substage")
+
+
+def _complexity_labels(pr: dict) -> list[str]:
+    return [name for name in pr.get("labels") or [] if str(name).startswith("Complexity_")]
+
+
+def recover_ongoing(
+    client: object,
+    *,
+    repo: str,
+    registry: JobRegistry | None = None,
+    stored_pr: dict[int, int] | None = None,
+    dispatcher: Dispatcher | None = None,
+) -> list[dict]:
+    results: list[dict] = []
+    stored_pr = stored_pr or {}
+    for issue in list_ongoing_issues(client):
+        issue_id = int(issue["id"])
+        cache = load_github_json(run_dir(pr_run_id(repo, stored_pr[issue_id]))) if issue_id in stored_pr else {}
+        if not cache:
+            cache = load_github_json(run_dir(issue_run_id(repo, issue_id)))
+        matches = matching_prs(client, issue_id, include_closed=True)
+        open_matches = [pr for pr in matches if pr.get("state") == "open"]
+        if len(open_matches) > 1:
+            for pr in open_matches:
+                _block_pr(client, int(pr["number"]), "兩張進行中 PR 都指向同一 Issue")
+            results.append({"issue_id": issue_id, "action": "blocked", "reason": "duplicate-pr"})
+            continue
+        pr = open_matches[0] if open_matches else None
+        stored_number = stored_pr.get(issue_id) or cache.get("pr")
+        if pr is None and stored_number:
+            try:
+                stored = client.get_pull(int(stored_number))  # type: ignore[attr-defined]
+            except Exception:
+                stored = None
+            if stored and stored.get("state") != "open":
+                _block_pr(client, int(stored["number"]), "對應 PR 已關閉")
+                results.append({"issue_id": issue_id, "action": "blocked", "reason": "closed-pr"})
+                continue
+            pr = stored
+        if pr is None:
+            published = recover_publish(client, issue_id, repo=repo)
+            pr = published["pr"]
+            results.append(
+                {
+                    "issue_id": issue_id,
+                    "action": "published",
+                    "pr": int(pr["number"]),
+                    "dispatch": "spec",
+                }
+            )
+            if dispatcher is not None and dispatcher.registry.can_start():
+                run_id = published["run_id"]
+                dispatcher.dispatch_spec(issue_id=issue_id, run_id=run_id, log=run_dir(run_id) / "spec.log")
+            continue
+        run_id = pr_run_id(repo, int(pr["number"]))
+        write_github_json(
+            ensure_run_dirs(run_id)["run"],
+            repo=repo,
+            issue=issue_id,
+            pr=int(pr["number"]),
+            branch=pr.get("branch") or cache.get("branch") or "",
+            run_id=run_id,
+        )
+        status = None
+        try:
+            status = workflow_status(pr, load_catalog())
+        except RuntimeError:
+            _block_pr(client, int(pr["number"]), "工作流狀態不唯一")
+            results.append({"issue_id": issue_id, "action": "blocked", "reason": "status-conflict"})
+            continue
+        complexity = _complexity_labels(pr)
+        if len(complexity) > 1:
+            _block_pr(client, int(pr["number"]), "複雜度標籤不唯一")
+            results.append({"issue_id": issue_id, "action": "blocked", "reason": "complexity-conflict"})
+            continue
+        if status in TERMINAL_STATUSES:
+            results.append({"issue_id": issue_id, "action": "wait", "status": status, "pr": int(pr["number"])})
+            continue
+        key = f"spec:{run_id}"
+        if registry is not None and registry.living_pid(key):
+            results.append({"issue_id": issue_id, "action": "attach", "pr": int(pr["number"]), "run_id": run_id})
+            continue
+        item = {
+            "issue_id": issue_id,
+            "action": "resume",
+            "pr": int(pr["number"]),
+            "dispatch": "spec",
+            "complexity": complexity[0] if complexity else "",
+            "run_id": run_id,
+        }
+        results.append(item)
+        if dispatcher is not None and dispatcher.registry.can_start():
+            dispatcher.dispatch_spec(issue_id=issue_id, run_id=run_id, log=run_dir(run_id) / "spec.log")
+    return results
+
+
 def issue_tick(
     dispatcher: Dispatcher,
     settings: ServerSettings,
@@ -84,6 +215,7 @@ def issue_tick(
         "registered": list(dispatcher.registered()),
         "migrated": list(dispatcher.migrated()),
         "claimed": [],
+        "order": ["recover", "claim"],
     }
     if "spec" not in dispatcher.migrated():
         return {**base, "reason": "waiting-for-stage-migration"}
@@ -91,6 +223,13 @@ def issue_tick(
         return {**base, "reason": "github-unavailable"}
     if not ensure_ok:
         return {**base, "reason": "label-ensure-failed"}
+    recover_half_claims(client)
+    recovered = recover_ongoing(
+        client,
+        repo=settings.github_repo,
+        registry=dispatcher.registry,
+        dispatcher=dispatcher,
+    )
     claimed = poll_ready_issues(client, max_jobs=settings.max_jobs)
     run_ids = [persist_claim(settings.github_repo, item) for item in claimed]
     started = 0
@@ -102,10 +241,11 @@ def issue_tick(
         started += 1
     return {
         **base,
-        "started": started,
+        "started": started + sum(1 for item in recovered if item.get("dispatch") == "spec"),
         "claimed": [int(item["id"]) for item in claimed],
+        "recovered": recovered,
         "run_ids": run_ids,
-        "reason": "dispatched-spec" if started else ("claimed-ready-issues" if claimed else "no-ready-issues"),
+        "reason": "recovered-and-claimed",
     }
 
 
