@@ -123,7 +123,7 @@
 - [X] T059 [US1] 在 `src/coding_workflow/workflows/spec/classify.py` 實作 `data-model.md` 的 `InterventionGrade.open_questions` 與上修規則；寫入 `PullRequest.complexity_label` 並設 `WorkflowRun.checkpoint=classified`。完工後提交並 push
 - [X] T060 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 實作生成前重讀 `data-model.md` 的 `Issue.comments` 與 `PullRequest.comments`。完工後提交並 push
 - [X] T061 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 寫出 `data-model.md` 的 `SpecDocument.path`、`SpecDocument.language`、`SpecDocument.sources`、`SpecDocument.required`。提交到產品倉 PR 分支，並設 `WorkflowRun.checkpoint=generated`。完工後提交並 push
-- [ ] T062 [P] [US1] 在 `src/coding_workflow/review/comments.py` 實作校驗輪次、子階段、ack、閘門留言格式，對應 `data-model.md` 的 `ReviewRound.comment grammar` 與 `contracts/review-comments.md`。完工後提交並 push
+- [X] T062 [P] [US1] 在 `src/coding_workflow/review/comments.py` 實作校驗輪次、子階段、ack、閘門留言格式，對應 `data-model.md` 的 `ReviewRound.comment grammar` 與 `contracts/review-comments.md`。完工後提交並 push
 - [ ] T063 [US1] 在 `src/coding_workflow/review/loop.py` 實作一輪校驗：填 `data-model.md` 的 `ReviewRound.n`、`ReviewRound.approved`、`ReviewRound.blockers`、`ReviewRound.suggestions`、`ReviewRound.questions`；無 blocker 即通過。完工後提交並 push
 - [ ] T064 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 串接校驗：開始前重讀留言；未通過且未滿 3 次則調整後再校驗；通過即停。設 `data-model.md` 的 `WorkflowRun.checkpoint` 為 `reviewed` 或 `fixed`。完工後提交並 push
 - [ ] T065 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 於第 3 次仍未通過時結束迴圈，結論為 blocked，不得開第 4 次。`data-model.md` 的 `ReviewRound.n` 上限為 3。完工後提交並 push
