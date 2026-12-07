@@ -129,7 +129,7 @@
 - [X] T065 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 於第 3 次仍未通過時結束迴圈，結論為 blocked，不得開第 4 次。`data-model.md` 的 `ReviewRound.n` 上限為 3。完工後提交並 push
 - [X] T066 [US1] 在 `src/coding_workflow/slots.py` 與 `src/coding_workflow/workflows/spec/__main__.py` 檢查 `stage_models.spec` 兩側模型不同；相同則拒絕開工並留言。完工後提交並 push
 - [X] T067 [US1] 在 `src/coding_workflow/workflows/spec/loop.py` 為 `data-model.md` 的 `SubstageRecord.kind`、`SubstageRecord.commit`、`SubstageRecord.comment`、`SubstageRecord.completed_at` 留下提交與繁中留言；缺一項不得進入下一步。完工後提交並 push
-- [ ] T068 [US1] 在 `src/coding_workflow/workflows/spec/__main__.py` 接上 publish → classify → generate → review／fix，並輸出閘門結論 `auto_advance` | `wait_human` | `blocked`。完工後提交並 push
+- [X] T068 [US1] 在 `src/coding_workflow/workflows/spec/__main__.py` 接上 publish → classify → generate → review／fix，並輸出閘門結論 `auto_advance` | `wait_human` | `blocked`。完工後提交並 push
 - [ ] T069 [US1] 跑 `uv run pytest tests/spec tests/review tests/server/test_issue_poll_claim.py -q`，確認 US1 測試通過。完工後提交並 push
 
 **Checkpoint**: US1 可獨立跑完：Ready → ongoing → 立刻 PR → 繁中規格 → 複雜度標籤 → 校驗迴圈結束
