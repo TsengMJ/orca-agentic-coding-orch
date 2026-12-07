@@ -148,6 +148,17 @@ def copy_pre_pr_comments(client: object, *, issue_id: int, pr_number: int) -> No
     )
 
 
+def block_pull(client: object, number: int, *, reason: str, next_step: str) -> None:
+    set_workflow_status(client, number, "Spec_Blocked")
+    add_comment(
+        client,
+        source="pr",
+        number=number,
+        body=f"## Spec 受阻\n**結果：** {reason}\n**下一步：** {next_step}\n",
+        kind="system_substage",
+    )
+
+
 def workflow_status(pr: dict, catalog=None) -> str | None:
     current = catalog or load_catalog()
     found = [name for name in pr.get("labels") or [] if name in current.exclusive_status]
