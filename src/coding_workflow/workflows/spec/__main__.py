@@ -231,6 +231,11 @@ def run_spec(
             next_step="再次校驗",
         )
 
+    from coding_workflow.github.pulls import read_comments
+    from coding_workflow.workflows.spec.loop import next_resume_review
+
+    existing = read_comments(client, source="pr", number=pr_number)
+    start_n = next_resume_review(existing)
     looped = run_review_fix_loop(
         client,
         issue_id=issue_id,
@@ -238,6 +243,7 @@ def run_spec(
         spec_path=spec_path,
         review_fn=review_fn,
         fix_fn=fix_fn,
+        start_n=start_n,
     )
     record_substage(
         client,

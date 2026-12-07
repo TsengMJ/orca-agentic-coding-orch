@@ -128,6 +128,13 @@ def record_substage(
     return record
 
 
+def next_resume_review(comments: list[dict]) -> int:
+    from coding_workflow.review.comments import used_review_rounds
+
+    used = used_review_rounds(comments)
+    return used + 1
+
+
 def run_review_rounds(verdicts: list[dict]) -> dict:
     used = 0
     last = {"approved": False, "blockers": ["no review"], "n": 0}
