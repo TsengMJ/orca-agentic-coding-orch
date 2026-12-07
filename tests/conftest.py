@@ -15,6 +15,15 @@ import pytest
 from tests.fakes.github import FakeGitHub
 
 
+@pytest.fixture(autouse=True)
+def isolate_runtime_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep unit tests off leftover live aac/.run and aac/docs directories."""
+    monkeypatch.setattr("coding_workflow.paths.ROOT", tmp_path)
+    monkeypatch.setattr("coding_workflow.github.commits.ROOT", tmp_path)
+    monkeypatch.setattr("coding_workflow.spawn.ROOT", tmp_path)
+    monkeypatch.setattr("coding_workflow.server.restart.ROOT", tmp_path)
+
+
 @pytest.fixture
 def skip_agents(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CODING_WORKFLOW_SKIP_AGENTS", "1")

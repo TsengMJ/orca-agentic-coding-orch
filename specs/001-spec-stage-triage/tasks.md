@@ -219,7 +219,7 @@
 - [X] T114 [P] 更新 `docs/github-collab.md`，寫明新版本 Spec 標籤變化、`ongoing`、`Complexity_*`，以及舊 server 不再是執行路徑。完工後提交並 push
 - [X] T115 [P] 更新 `README.md` 的控制面啟動說明，改為 `uv run python -m coding_workflow.server` 與健康埠 `8766`。完工後提交並 push
 - [X] T116 在 `tests/spec/test_new_runtime_only.py` 證明新控制面不呼叫舊 `scripts/workflow_server.py` 或舊 Spec 入口。完工後提交並 push
-- [ ] T117 跑 `uv run pytest tests -q`，確認全量測試通過。完工後提交並 push
+- [X] T117 跑 `uv run pytest tests -q`，確認全量測試通過。完工後提交並 push
 - [ ] T118 依 `specs/001-spec-stage-triage/quickstart.md` 跑場景 1 到 6 的自動驗證，並把結果記在 `specs/001-spec-stage-triage/quickstart.md` 對應段落。完工後提交並 push
 - [ ] T119 確認 `src/coding_workflow/` 新路徑會開產品倉 PR，且忽略舊設定 `github.open_pr: false` 作為 Spec 入口開關。測試放在 `tests/spec/test_open_pr_required.py`。完工後提交並 push
 - [ ] T120 確認 `github.max_jobs` 仍為同時 Spec 上限，測試放在 `tests/server/test_max_jobs.py`。完工後提交並 push
