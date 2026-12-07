@@ -50,18 +50,18 @@
 
 ### Tests for Foundational
 
-- [ ] T010 [P] 撰寫失敗測試 `tests/github/test_label_catalog.py`：`LabelCatalog.exclusive_status` 與 `LabelCatalog.durable_metadata` 必須分開。完工後提交並 push
-- [ ] T011 [P] 撰寫失敗測試 `tests/github/test_ensure_labels.py`：缺標先建立；`LabelCatalog.ensure_ok` 為假時 `LabelCatalog.last_error` 留下失敗名稱。完工後提交並 push
-- [ ] T012 [P] 撰寫失敗測試 `tests/github/test_exclusive_status.py`：互斥替換後 `PullRequest.workflow_status` 只剩一個，且 `PullRequest.complexity_label` 仍在。完工後提交並 push
-- [ ] T013 [P] 撰寫失敗測試 `tests/github/test_complexity_swap.py`：上修後只留一個 `PullRequest.complexity_label`。完工後提交並 push
-- [ ] T014 [P] 撰寫失敗測試 `tests/github/test_issue_read.py`：讀取 `Issue.id`、`Issue.title`、`Issue.body`、`Issue.comments`、`Issue.state`、`Issue.labels`。完工後提交並 push
-- [ ] T015 [P] 撰寫失敗測試 `tests/github/test_claim_order.py`：先加 `ongoing` 再摘 `Ready`；兩標並存以 `ongoing` 為準。完工後提交並 push
-- [ ] T016 [P] 撰寫失敗測試 `tests/github/test_branch_before_wipe.py`：清 `Issue.labels` 前依 `bug` 或 `fix:` 決定 `PullRequest.branch`。完工後提交並 push
-- [ ] T017 [P] 撰寫失敗測試 `tests/github/test_pr_publish.py`：無 PR 則開草稿；有則沿用；`PullRequest.draft` 為真；`PullRequest.body` 含 `Refs #<issue>`。完工後提交並 push
-- [ ] T018 [P] 撰寫失敗測試 `tests/github/test_comments.py`：`Comment.source`、`Comment.author`、`Comment.body`、`Comment.created_at`、`Comment.kind` 可讀可寫；寫入失敗視為未完成。完工後提交並 push
-- [ ] T019 [P] 撰寫失敗測試 `tests/github/test_github_json.py`：`WorkflowRun` 的 `github.json` 快取含 `repo`、`issue`、`pr`、`branch`、`run_id`。完工後提交並 push
-- [ ] T020 [P] 撰寫失敗測試 `tests/github/test_run_id_relocate.py`：`WorkflowRun.run_id` 從 issue-id 改掛 pr-id；目標目錄已存在則失敗。完工後提交並 push
-- [ ] T021 [P] 撰寫失敗測試 `tests/server/test_health_ensure.py`：`/health` 露出 `ensure_ok` 與失敗名稱。完工後提交並 push
+- [X] T010 [P] 撰寫失敗測試 `tests/github/test_label_catalog.py`：`LabelCatalog.exclusive_status` 與 `LabelCatalog.durable_metadata` 必須分開。完工後提交並 push
+- [X] T011 [P] 撰寫失敗測試 `tests/github/test_ensure_labels.py`：缺標先建立；`LabelCatalog.ensure_ok` 為假時 `LabelCatalog.last_error` 留下失敗名稱。完工後提交並 push
+- [X] T012 [P] 撰寫失敗測試 `tests/github/test_exclusive_status.py`：互斥替換後 `PullRequest.workflow_status` 只剩一個，且 `PullRequest.complexity_label` 仍在。完工後提交並 push
+- [X] T013 [P] 撰寫失敗測試 `tests/github/test_complexity_swap.py`：上修後只留一個 `PullRequest.complexity_label`。完工後提交並 push
+- [X] T014 [P] 撰寫失敗測試 `tests/github/test_issue_read.py`：讀取 `Issue.id`、`Issue.title`、`Issue.body`、`Issue.comments`、`Issue.state`、`Issue.labels`。完工後提交並 push
+- [X] T015 [P] 撰寫失敗測試 `tests/github/test_claim_order.py`：先加 `ongoing` 再摘 `Ready`；兩標並存以 `ongoing` 為準。完工後提交並 push
+- [X] T016 [P] 撰寫失敗測試 `tests/github/test_branch_before_wipe.py`：清 `Issue.labels` 前依 `bug` 或 `fix:` 決定 `PullRequest.branch`。完工後提交並 push
+- [X] T017 [P] 撰寫失敗測試 `tests/github/test_pr_publish.py`：無 PR 則開草稿；有則沿用；`PullRequest.draft` 為真；`PullRequest.body` 含 `Refs #<issue>`。完工後提交並 push
+- [X] T018 [P] 撰寫失敗測試 `tests/github/test_comments.py`：`Comment.source`、`Comment.author`、`Comment.body`、`Comment.created_at`、`Comment.kind` 可讀可寫；寫入失敗視為未完成。完工後提交並 push
+- [X] T019 [P] 撰寫失敗測試 `tests/github/test_github_json.py`：`WorkflowRun` 的 `github.json` 快取含 `repo`、`issue`、`pr`、`branch`、`run_id`。完工後提交並 push
+- [X] T020 [P] 撰寫失敗測試 `tests/github/test_run_id_relocate.py`：`WorkflowRun.run_id` 從 issue-id 改掛 pr-id；目標目錄已存在則失敗。完工後提交並 push
+- [X] T021 [P] 撰寫失敗測試 `tests/server/test_health_ensure.py`：`/health` 露出 `ensure_ok` 與失敗名稱。完工後提交並 push
 
 ### Implementation for Foundational
 
