@@ -30,7 +30,7 @@
 
 - [X] T001 以 `/speckit-constitution` 修訂 `.specify/memory/constitution.md`：寫入低介入可跳過規格人類批准，以及 `Spec_Done`／`Spec_Blocked` 期間留言只記錄不重審；未完成不得開始後續實作。完工後提交並 push
 - [X] T002 [P] 建立 `src/coding_workflow/github/__init__.py` 空套件。完工後提交並 push
-- [ ] T003 [P] 建立 `src/coding_workflow/review/__init__.py` 空套件。完工後提交並 push
+- [X] T003 [P] 建立 `src/coding_workflow/review/__init__.py` 空套件。完工後提交並 push
 - [ ] T004 [P] 建立 `src/coding_workflow/workflows/spec/__init__.py` 空套件。完工後提交並 push
 - [ ] T005 [P] 建立測試目錄骨架 `tests/github/`、`tests/spec/`、`tests/server/`、`tests/fakes/`。完工後提交並 push
 - [ ] T006 在 `config/workflow.yaml` 新增 Spec 標籤目錄：`ongoing` 與五個 `Complexity_*` 放在獨立鍵，不併入會被互斥清掉的工作流狀態集合。對應 `data-model.md` 的 `LabelCatalog.exclusive_status` 與 `LabelCatalog.durable_metadata`。完工後提交並 push
