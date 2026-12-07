@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from coding_workflow.github.labels import LabelCatalog, load_catalog, replace_exclusive_status
+from coding_workflow.github.labels import load_catalog, replace_exclusive_status
 
 REFS_RE = re.compile(r"Refs\s+#(\d+)", re.IGNORECASE)
 
@@ -59,3 +59,15 @@ def publish_draft_pr(
     if f"Refs #{issue['id']}" not in str(pr.get("body") or ""):
         raise RuntimeError("draft PR body must contain Refs #N")
     return pr
+
+
+def set_workflow_status(client: object, number: int, status: str) -> list[str]:
+    return replace_exclusive_status(client, number, status, load_catalog())
+
+
+def workflow_status(pr: dict, catalog=None) -> str | None:
+    current = catalog or load_catalog()
+    found = [name for name in pr.get("labels") or [] if name in current.exclusive_status]
+    if len(found) > 1:
+        raise RuntimeError("PR has more than one workflow status")
+    return found[0] if found else None
