@@ -30,6 +30,11 @@ def collect_sources(client: object, *, issue_id: int, pr_number: int | None) -> 
     }
 
 
+def generate_from_sources(client: object, *, issue_id: int, pr_number: int, path: Path) -> str:
+    sources = collect_sources(client, issue_id=issue_id, pr_number=pr_number)
+    return generate_spec(path, issue=sources["issue"], pr_comments=sources["pr_comments"])
+
+
 def generate_spec(path: Path, *, issue: dict, pr_comments: list[dict]) -> str:
     comments = list(issue.get("comments") or []) + list(pr_comments)
     human = [item for item in comments if item.get("kind", "human") == "human" or item.get("author") != "coding-workflow"]
@@ -68,6 +73,22 @@ def generate_spec(path: Path, *, issue: dict, pr_comments: list[dict]) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return text
+
+
+def mark_generated(run_id: str, spec_path: Path, commit: str, *, root=None) -> None:
+    from coding_workflow.paths import run_dir
+    from coding_workflow.state import write_state
+
+    cache = run_dir(run_id, root)
+    cache.mkdir(parents=True, exist_ok=True)
+    write_state(
+        cache,
+        checkpoint="generated",
+        spec_path=str(spec_path),
+        spec_commit=commit,
+        language="zh-Hant",
+        run_id=run_id,
+    )
 
 
 def substage_complete(record: dict) -> bool:
