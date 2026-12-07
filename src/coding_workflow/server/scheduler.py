@@ -111,6 +111,17 @@ def _complexity_labels(pr: dict) -> list[str]:
     return [name for name in pr.get("labels") or [] if str(name).startswith("Complexity_")]
 
 
+def decide_recovery(*, status: str | None, live_pid: bool) -> str:
+    """Platform labels win over local checkpoints."""
+    if status in TERMINAL_STATUSES:
+        return "wait"
+    if live_pid:
+        return "attach"
+    if status in {None, "Spec_Running"}:
+        return "resume"
+    return "blocked"
+
+
 def recover_ongoing(
     client: object,
     *,
