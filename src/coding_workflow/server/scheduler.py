@@ -335,6 +335,7 @@ def handle_pr_feedback(client: object, pr_number: int, *, spec_text: str = "") -
     acked = any("Spec 回饋已記錄" in str(item.get("body") or "") for item in comments)
     if human and not acked:
         add_comment(client, source="pr", number=pr_number, body=format_ack_comment(), kind="system_ack")
+    # Spec text is returned unchanged. Status stays Spec_Done or Spec_Blocked.
     return spec_text
 
 
@@ -342,11 +343,13 @@ def handle_human_gate(client: object, pr_number: int, *, dispatcher: Dispatcher 
     pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
     labels = list(pr.get("labels") or [])
     if "Abort" in labels:
+        # Abort stops the run. Do not enter the next stage.
         cache = run_dir(f"pr-{pr_number}")
         cache.mkdir(parents=True, exist_ok=True)
         write_state(cache, checkpoint="aborted")
         return {"action": "abort", "advance": False, "rerun_spec": False}
     if "Spec_Approved" in labels:
+        # Human approval accepts the current Spec. Do not rerun the stage.
         write_gate_record(client, pr_number, "human_override")
         if dispatcher is not None and not is_migrated("plan"):
             try:
