@@ -50,13 +50,18 @@ def slugify(title: str) -> str:
     return slug or "issue"
 
 
-def branch_for_issue(issue: dict) -> str:
+def branch_kind(issue: dict) -> str:
     labels = [name.lower() for name in (issue.get("labels") or [])]
     title = str(issue.get("title") or "")
-    kind = "fix" if "bug" in labels or title.lower().startswith("fix:") else "feature"
-    return f"{kind}/{slugify(title)}"
+    if "bug" in labels or title.lower().startswith("fix:"):
+        return "fix"
+    return "feature"
+
+
+def branch_for_issue(issue: dict) -> str:
+    return f"{branch_kind(issue)}/{slugify(str(issue.get('title') or ''))}"
 
 
 def wipe_issue_labels(client: object, number: int) -> dict:
-    client.set_issue_labels(number, ["ongoing"])  # type: ignore[attr-defined]
+    client.set_issue_labels(number, [ONGOING])  # type: ignore[attr-defined]
     return read_issue(client, number)
