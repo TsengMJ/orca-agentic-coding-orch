@@ -128,10 +128,51 @@ def record_substage(
     return record
 
 
+def reread_gate_inputs(client: object, *, pr_number: int, grade: dict) -> dict:
+    pr = client.get_pull(pr_number)  # type: ignore[attr-defined]
+    complexity = [name for name in pr.get("labels") or [] if str(name).startswith("Complexity_")]
+    from coding_workflow.github.pulls import workflow_status
+
+    return {
+        "complexity_label": complexity[0] if len(complexity) == 1 else "",
+        "open_questions": list(grade.get("open_questions") or []),
+        "workflow_status": workflow_status(pr),
+        "labels": list(pr.get("labels") or []),
+    }
+
+
+def write_spec_end_status(client: object, pr_number: int, conclusion: str, *, run_id: str) -> str:
+    """Spec may write Spec_Done or Spec_Blocked. Plan_* belongs to the control plane."""
+    from coding_workflow.github.pulls import set_workflow_status
+    from coding_workflow.paths import run_dir
+    from coding_workflow.state import write_state
+
+    if conclusion == "wait_human":
+        set_workflow_status(client, pr_number, "Spec_Done")
+        checkpoint = "waiting_human"
+        status = "Spec_Done"
+    elif conclusion == "blocked":
+        set_workflow_status(client, pr_number, "Spec_Blocked")
+        checkpoint = "blocked"
+        status = "Spec_Blocked"
+    else:
+        checkpoint = "reviewed"
+        status = "Spec_Running"
+    write_state(run_dir(run_id), checkpoint=checkpoint, run_id=run_id)
+    return status
+
+
 def next_resume_review(comments: list[dict]) -> int:
     from coding_workflow.review.comments import used_review_rounds
 
+    from coding_workflow.review.comments import parse_review_rounds
+
+    rounds = parse_review_rounds(comments)
     used = used_review_rounds(comments)
+    if rounds and rounds[-1].get("approved"):
+        return used
+    if used >= 3:
+        return used
     return used + 1
 
 
