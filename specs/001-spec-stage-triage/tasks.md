@@ -74,7 +74,7 @@
 - [X] T028 在 `src/coding_workflow/github/issues.py` 實作清標前分支判定，產出 `data-model.md` 的 `PullRequest.branch` 與 `WorkflowRun.branch`。完工後提交並 push
 - [X] T029 在 `src/coding_workflow/github/issues.py` 實作 PR 開出後把 `data-model.md` 的 `Issue.labels` 收成只留 `ongoing`。完工後提交並 push
 - [X] T030 在 `src/coding_workflow/github/pulls.py` 實作依 `Refs #N` 尋找進行中 PR，對上 `data-model.md` 的 `PullRequest.number` 與 `PullRequest.issue_id`。完工後提交並 push
-- [ ] T031 在 `src/coding_workflow/github/pulls.py` 實作立刻開或沿用草稿 PR：寫入 `data-model.md` 的 `PullRequest.draft`、`PullRequest.body`、`PullRequest.state`。同一 Issue 不得再開第二張。完工後提交並 push
+- [X] T031 在 `src/coding_workflow/github/pulls.py` 實作立刻開或沿用草稿 PR：寫入 `data-model.md` 的 `PullRequest.draft`、`PullRequest.body`、`PullRequest.state`。同一 Issue 不得再開第二張。完工後提交並 push
 - [ ] T032 在 `src/coding_workflow/github/pulls.py` 實作 PR 標 `data-model.md` 的 `PullRequest.workflow_status=Spec_Running`。完工後提交並 push
 - [ ] T033 在 `src/coding_workflow/github/pulls.py` 實作讀寫 `data-model.md` 的 `Comment.source`、`Comment.author`、`Comment.body`、`Comment.created_at`、`Comment.kind`。寫入失敗則該次進度未完成。完工後提交並 push
 - [ ] T034 在 `src/coding_workflow/github/pulls.py` 實作把開 PR 前的系統留言摘要補到 PR 的 `data-model.md` `PullRequest.comments`。完工後提交並 push

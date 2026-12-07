@@ -54,5 +54,8 @@ def publish_draft_pr(
         base=base,
     )
     pr["issue_id"] = int(issue["id"])
-    pr["draft"] = True
+    if not pr.get("draft"):
+        raise RuntimeError("Spec path must open a draft PR")
+    if f"Refs #{issue['id']}" not in str(pr.get("body") or ""):
+        raise RuntimeError("draft PR body must contain Refs #N")
     return pr
