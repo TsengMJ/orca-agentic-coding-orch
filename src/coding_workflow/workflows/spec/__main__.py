@@ -235,16 +235,24 @@ def run_spec(
     from coding_workflow.workflows.spec.loop import next_resume_review
 
     existing = read_comments(client, source="pr", number=pr_number)
-    start_n = next_resume_review(existing)
-    looped = run_review_fix_loop(
-        client,
-        issue_id=issue_id,
-        pr_number=pr_number,
-        spec_path=spec_path,
-        review_fn=review_fn,
-        fix_fn=fix_fn,
-        start_n=start_n,
-    )
+    from coding_workflow.review.comments import parse_review_rounds, used_review_rounds
+
+    rounds = parse_review_rounds(existing)
+    used = used_review_rounds(existing) if existing else 0
+    if rounds and rounds[-1].get("approved"):
+        looped = {"status": "passed", "used": used, "last": rounds[-1], "checkpoint": "reviewed"}
+    elif used >= 3:
+        looped = {"status": "blocked", "used": 3, "last": rounds[-1] if rounds else {}, "checkpoint": "reviewed"}
+    else:
+        looped = run_review_fix_loop(
+            client,
+            issue_id=issue_id,
+            pr_number=pr_number,
+            spec_path=spec_path,
+            review_fn=review_fn,
+            fix_fn=fix_fn,
+            start_n=used + 1,
+        )
     record_substage(
         client,
         pr_number=pr_number,
@@ -254,12 +262,32 @@ def run_spec(
         commit=gen_commit,
         next_step="判定閘門",
     )
+    from coding_workflow.workflows.spec.loop import reread_gate_inputs, write_spec_end_status
+
+    gate_inputs = reread_gate_inputs(client, pr_number=pr_number, grade=grade)
+    if gate_inputs.get("workflow_status") == "Abort":
+        return {
+            "run_id": run_id,
+            "pr": pr_number,
+            "grade": grade,
+            "gate": {"auto_advance": False, "conclusion": "blocked"},
+            "review": looped,
+            "spec_path": str(spec_path),
+            "models": {"A": owner, "B": reviewer},
+        }
     gate = decide_gate(
-        level=grade["level"],
-        open_questions=list(grade["open_questions"]),
+        level=grade["level"] if not gate_inputs.get("complexity_label") else {
+            "Complexity_BugFix": "BugFix",
+            "Complexity_SmallEnhancement": "SmallEnhancement",
+            "Complexity_NewFeature": "NewFeature",
+            "Complexity_Architecture": "Architecture",
+            "Complexity_Security": "Security",
+        }.get(gate_inputs["complexity_label"], grade["level"]),
+        open_questions=list(gate_inputs.get("open_questions") or grade["open_questions"]),
         review_passed=looped["status"] == "passed",
         blocked=looped["status"] == "blocked",
     )
+    write_spec_end_status(client, pr_number, gate["conclusion"], run_id=run_id)
     add_comment(
         client,
         source="pr",
