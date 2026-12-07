@@ -53,7 +53,7 @@ class Dispatcher:
         if name not in WORKFLOWS:
             raise ValueError(f"unknown workflow: {name}")
         if not is_migrated(name):
-            raise WorkflowNotMigrated(name)
+            raise WorkflowNotMigrated(name)  # fail closed; do not call scripts/
         if not self.registry.can_start():
             raise RuntimeError(f"max_jobs={self.registry.max_jobs} reached; skip {name} {run_id}")
         extra = list(args or [])
